@@ -87,7 +87,7 @@ export const figureCaptions: Record<FigureKey, string> = {
   hub: 'TaskFord and AssetLoom hand sign-in and payment to the platform. The platform sends each new account and plan change back as an event.',
   schedule: 'A week of classes, one block per time slot.',
   tiers: 'One application, climbing from a local unit to the provincial council.',
-  letters: 'Sixteen letters, like the grid in Letter Rise. The top two rows spell the name.',
+  letters: 'Sixteen letters, like the grid in Letter Rise: the name, then how to play it.',
   koi: 'The same dots, swimming.',
   wireframe: 'A wireframe and a flowchart, the two things Mocky draws.',
   page: 'The same dots as a one-page resume.',
