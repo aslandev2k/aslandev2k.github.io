@@ -649,18 +649,9 @@ const GLYPHS: Record<string, string[]> = {
 }
 
 function createLetters(count: number): Formation {
-  const rows = ['SPEE', 'NURD', 'AOTI', 'LMCK']
-  // The tiles that spell SPEEDRUN, in order, as [row, column].
-  const path: [number, number][] = [
-    [0, 0],
-    [0, 1],
-    [0, 2],
-    [0, 3],
-    [1, 3],
-    [1, 2],
-    [1, 1],
-    [1, 0],
-  ]
+  // The top two rows spell SPEEDRUN, read left to right. The rest is filler.
+  const rows = ['SPEE', 'DRUN', 'AOTI', 'LMCK']
+  const wordLength = 8
   const pitch = 0.4
   const tile = 0.34
   const left = -(3 * pitch + tile) / 2
@@ -670,16 +661,17 @@ function createLetters(count: number): Formation {
   const glyphGroup = 100
   const barGroup = 300
   const barY = top + 3 * pitch + tile + 0.17
-  const stepSeconds = 0.55
-  const cycleSeconds = 7
+  const stepSeconds = 0.35
+  const cycleSeconds = 6
 
   const plot = createPlot()
   rows.forEach((letters, row) => {
     for (let column = 0; column < letters.length; column++) {
       const tileIndex = row * letters.length + column
+      const inWord = tileIndex < wordLength
       const x = left + column * pitch
       const y = top + row * pitch
-      plot.box(x, y, tile, tile, { alpha: 0.4, size: 1, group: tileIndex }, 0.3)
+      plot.box(x, y, tile, tile, { alpha: inWord ? 0.5 : 0.25, size: 1, group: tileIndex }, 0.3)
       const glyph = GLYPHS[letters[column]]
       const glyphLeft = x + (tile - 5 * pixelPitch) / 2
       const glyphTop = y + (tile - 7 * pixelPitch) / 2
@@ -691,7 +683,7 @@ function createLetters(count: number): Formation {
             glyphTop + bitRow * pixelPitch,
             pixelSize,
             pixelSize,
-            { alpha: 0.75, group: glyphGroup + tileIndex },
+            { alpha: inWord ? 0.9 : 0.3, group: glyphGroup + tileIndex },
             4,
           )
         }
@@ -701,19 +693,14 @@ function createLetters(count: number): Formation {
   plot.line(left, barY, -left, barY, { alpha: 0.2, size: 1.1, group: barGroup }, 1.5)
   const points = plot.build(count)
 
-  // When each tile lights up, as a step number, or -1 for a tile off the path.
-  const litAt = new Array<number>(rows.length * 4).fill(-1)
-  path.forEach(([row, column], step) => {
-    litAt[row * 4 + column] = step
-  })
-
   return fromPoints(points, (index, time, out) => {
     const group = points.group[index]
     if (group < 0) return
     const phase = time % cycleSeconds
-    const lit = Math.min(path.length, Math.floor(phase / stepSeconds))
+    // The first letter lights at once, so the word is never all dark.
+    const lit = Math.min(wordLength, Math.floor(phase / stepSeconds) + 1)
     if (group === barGroup) {
-      if (points.q[index] <= lit / path.length) {
+      if (points.q[index] <= lit / wordLength) {
         out.tone = TONE.blue
         out.alpha = 1
         out.size = 1.35
@@ -721,13 +708,14 @@ function createLetters(count: number): Formation {
       return
     }
     const isGlyph = group >= glyphGroup
-    const step = litAt[isGlyph ? group - glyphGroup : group]
-    if (step < 0 || step >= lit) return
+    // Tiles are numbered row by row, so a word tile's number is its step.
+    const step = isGlyph ? group - glyphGroup : group
+    if (step >= lit) return
     out.tone = TONE.blue
     out.alpha = 1
     out.size = isGlyph ? 1.3 : 1.35
     // The newest tile rises a little, then settles.
-    if (step === lit - 1) out.y -= 0.025 * Math.max(0, 1 - (phase - lit * stepSeconds) / 0.4)
+    if (step === lit - 1) out.y -= 0.025 * Math.max(0, 1 - (phase - step * stepSeconds) / 0.4)
   })
 }
 
