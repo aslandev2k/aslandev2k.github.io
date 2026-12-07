@@ -10,6 +10,7 @@ export const figureKeys = [
   'hub',
   'schedule',
   'tiers',
+  'letters',
   'koi',
   'wireframe',
   'page',
@@ -86,6 +87,7 @@ export const figureCaptions: Record<FigureKey, string> = {
   hub: 'TaskFord and AssetLoom hand sign-in and payment to the platform. The platform sends each new account and plan change back as an event.',
   schedule: 'A week of classes, one block per time slot.',
   tiers: 'One application, climbing from a local unit to the provincial council.',
+  letters: 'Sixteen letters, like the grid in Letter Rise. Eight of them spell the name.',
   koi: 'The same dots, swimming.',
   wireframe: 'A wireframe and a flowchart, the two things Mocky draws.',
   page: 'The same dots as a one-page resume.',
@@ -196,6 +198,31 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: 'speedrun-english',
+    figure: 'letters',
+    name: 'Speedrun English',
+    kind: 'Personal project, macOS game',
+    context: '2026',
+    summary:
+      'A Mac game that teaches English words to Vietnamese speakers. Each run is short: type fast, keep the combo alive and beat your personal best.',
+    stat: 'Eight public releases in its first seven days.',
+    lines: [
+      'Built the whole game alone with Claude Code: two games, the word library, reviews and lessons.',
+      'Lets the AI agent a player connects build their word library, through an MCP server inside the app. Nothing changes until the app has checked the suggestion.',
+      'Brings each word back before it is forgotten, by scheduling reviews with FSRS, a spaced-repetition model.',
+      'Kept the learning rules apart from the database, the sound and the screen: a rule that reaches for one does not compile.',
+      'Covered the game with more than 3,000 automated tests.',
+    ],
+    stack: ['Swift', 'SwiftUI', 'SpriteKit', 'SQLite', 'MCP', 'Sparkle', 'Swift Testing'],
+    links: [
+      {
+        label: 'Download for macOS',
+        href: 'https://github.com/aslandev2k/speedrun-english-home/releases/latest',
+      },
+      { label: 'Project page', href: 'https://github.com/aslandev2k/speedrun-english-home' },
+    ],
+  },
+  {
     slug: 'deepkoi',
     figure: 'koi',
     name: 'Deepkoi',
@@ -203,12 +230,12 @@ export const projects: Project[] = [
     context: '2026',
     summary:
       'A focus tracker for the Mac: start a session on one task in a click, and see where your time really goes.',
-    stat: 'From first commit to three public releases in eight days.',
+    stat: 'Nine public releases in four weeks.',
     lines: [
-      'Built the whole app alone, from the SwiftUI screens to the data layer.',
+      'Built the whole app alone with Claude Code, from the SwiftUI screens to the data layer.',
       "Kept every task and session on the user's Mac, so the app needs no account.",
       'Shipped signed in-app updates that back up user data before installing.',
-      'Covered the app with more than 900 automated tests.',
+      'Covered the app with more than 1,000 automated tests.',
     ],
     stack: ['Swift', 'SwiftUI', 'SwiftData', 'Sparkle', 'Swift Testing'],
     links: [
@@ -300,7 +327,15 @@ export const skillGroups: { name: string; items: string[] }[] = [
   },
   {
     name: 'Data and storage',
-    items: ['PostgreSQL', 'Prisma', 'Sequelize', 'Redis', 'Google Cloud Storage', 'AWS S3'],
+    items: [
+      'PostgreSQL',
+      'Prisma',
+      'Sequelize',
+      'Redis',
+      'SQLite',
+      'Google Cloud Storage',
+      'AWS S3',
+    ],
   },
   {
     name: 'Integrations and auth',
@@ -313,10 +348,16 @@ export const skillGroups: { name: string; items: string[] }[] = [
       'Jira REST API',
     ],
   },
-  { name: 'Native macOS', items: ['Swift', 'SwiftUI', 'SwiftData'] },
+  { name: 'Native macOS', items: ['Swift', 'SwiftUI', 'SwiftData', 'SpriteKit'] },
   {
     name: 'AI-assisted engineering',
-    items: ['Claude Code', 'Custom commands', 'Reusable agent skills', 'Test-first with AI'],
+    items: [
+      'Claude Code',
+      'Custom commands',
+      'Reusable agent skills',
+      'MCP servers',
+      'Test-first with AI',
+    ],
   },
   {
     name: 'Testing and delivery',

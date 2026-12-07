@@ -89,9 +89,16 @@ function createPlot() {
   }
 
   // Rows and columns, for small blocks that should read as solid cards.
-  function grid(x: number, y: number, width: number, height: number, style: Style = {}) {
+  function grid(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    style: Style = {},
+    density = 1,
+  ) {
     specs.push({
-      weight: width * height * AREA_WEIGHT,
+      weight: width * height * AREA_WEIGHT * density,
       style,
       fill(count, emit) {
         if (count === 0) return
@@ -619,6 +626,112 @@ function createTiers(count: number): Formation {
 }
 
 // ---------------------------------------------------------------------------
+// Letters: a grid of sixteen tiles, lit one by one until they spell a word.
+// ---------------------------------------------------------------------------
+
+// A 5 by 7 bitmap for each letter on the grid, top row first.
+const GLYPHS: Record<string, string[]> = {
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  C: ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
+  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+  I: ['.###.', '..#..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
+  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+  M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+}
+
+function createLetters(count: number): Formation {
+  const rows = ['SPEE', 'NURD', 'AOTI', 'LMCK']
+  // The tiles that spell SPEEDRUN, in order, as [row, column].
+  const path: [number, number][] = [
+    [0, 0],
+    [0, 1],
+    [0, 2],
+    [0, 3],
+    [1, 3],
+    [1, 2],
+    [1, 1],
+    [1, 0],
+  ]
+  const pitch = 0.4
+  const tile = 0.34
+  const left = -(3 * pitch + tile) / 2
+  const top = -0.85
+  const pixelPitch = 0.032
+  const pixelSize = 0.026
+  const glyphGroup = 100
+  const barGroup = 300
+  const barY = top + 3 * pitch + tile + 0.17
+  const stepSeconds = 0.55
+  const cycleSeconds = 7
+
+  const plot = createPlot()
+  rows.forEach((letters, row) => {
+    for (let column = 0; column < letters.length; column++) {
+      const tileIndex = row * letters.length + column
+      const x = left + column * pitch
+      const y = top + row * pitch
+      plot.box(x, y, tile, tile, { alpha: 0.4, size: 1, group: tileIndex }, 0.3)
+      const glyph = GLYPHS[letters[column]]
+      const glyphLeft = x + (tile - 5 * pixelPitch) / 2
+      const glyphTop = y + (tile - 7 * pixelPitch) / 2
+      glyph.forEach((bits, bitRow) => {
+        for (let bit = 0; bit < bits.length; bit++) {
+          if (bits[bit] !== '#') continue
+          plot.grid(
+            glyphLeft + bit * pixelPitch,
+            glyphTop + bitRow * pixelPitch,
+            pixelSize,
+            pixelSize,
+            { alpha: 0.75, group: glyphGroup + tileIndex },
+            4,
+          )
+        }
+      })
+    }
+  })
+  plot.line(left, barY, -left, barY, { alpha: 0.2, size: 1.1, group: barGroup }, 1.5)
+  const points = plot.build(count)
+
+  // When each tile lights up, as a step number, or -1 for a tile off the path.
+  const litAt = new Array<number>(rows.length * 4).fill(-1)
+  path.forEach(([row, column], step) => {
+    litAt[row * 4 + column] = step
+  })
+
+  return fromPoints(points, (index, time, out) => {
+    const group = points.group[index]
+    if (group < 0) return
+    const phase = time % cycleSeconds
+    const lit = Math.min(path.length, Math.floor(phase / stepSeconds))
+    if (group === barGroup) {
+      if (points.q[index] <= lit / path.length) {
+        out.tone = TONE.blue
+        out.alpha = 1
+        out.size = 1.35
+      }
+      return
+    }
+    const isGlyph = group >= glyphGroup
+    const step = litAt[isGlyph ? group - glyphGroup : group]
+    if (step < 0 || step >= lit) return
+    out.tone = TONE.blue
+    out.alpha = 1
+    out.size = isGlyph ? 1.3 : 1.35
+    // The newest tile rises a little, then settles.
+    if (step === lit - 1) out.y -= 0.025 * Math.max(0, 1 - (phase - lit * stepSeconds) / 0.4)
+  })
+}
+
+// ---------------------------------------------------------------------------
 // 07 Wireframe: a screen and a flowchart, drawn stroke by stroke.
 // ---------------------------------------------------------------------------
 
@@ -833,6 +946,7 @@ const creators: Record<FigureKey, (count: number) => Formation> = {
   koi: createKoi,
   schedule: createSchedule,
   tiers: createTiers,
+  letters: createLetters,
   wireframe: createWireframe,
   page: createPage,
   spiral: createSpiral,
