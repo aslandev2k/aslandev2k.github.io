@@ -30,19 +30,19 @@ export type FigureKey = (typeof figureKeys)[number]
 // Read from the public Atlassian Marketplace listings. The counts move, so
 // re-read them before a release and update the date with them.
 export const marketplace = {
-  checkedOn: 'Nov 12, 2026',
+  checkedOn: 'Dec 18, 2026',
   productGo: {
-    installs: 1916,
+    installs: 1871,
     rating: '4.6',
-    reviews: 143,
+    reviews: 144,
     href: 'https://marketplace.atlassian.com/apps/1222309',
   },
   mockyJira: {
-    installs: 364,
+    installs: 368,
     href: 'https://marketplace.atlassian.com/apps/1226280/draw-ui-wireframes-mockup-prototype-diagrams-for-jira',
   },
   mockyConfluence: {
-    installs: 1187,
+    installs: 1153,
     href: 'https://marketplace.atlassian.com/apps/1225654',
   },
 } as const
@@ -65,7 +65,7 @@ export const profile = {
   location: 'Ho Chi Minh City, Vietnam',
   status: 'Open to full-stack and frontend roles',
   positioning:
-    'Full-stack engineer with 4+ years on B2B web products in ReactJS, NodeJS and TypeScript. Took over Product Go, a Jira add-on installed by more than 1,900 organizations, on both the frontend and the backend. Then owned the sign-in and billing side of the platform behind two SaaS products.',
+    'Full-stack engineer with 4+ years on B2B web products in ReactJS, NodeJS and TypeScript. Took over Product Go, a Jira add-on installed by more than 1,800 organizations, on both the frontend and the backend. Then owned the sign-in and billing side of the platform behind two SaaS products.',
   dotNote: `${productGoInstalls} dots. One for every organization that has Product Go installed. Scroll, and the same dots draw the rest of the story.`,
   facts: [
     `Product Go: rated ${marketplace.productGo.rating} out of 5 in ${marketplace.productGo.reviews} public reviews`,
@@ -319,7 +319,7 @@ export const experience: Role[] = [
     period: 'Oct 2021 to Apr 2026',
     place: 'Ho Chi Minh City',
     lines: [
-      'Took over Product Go, a Jira add-on installed by more than 1,900 organizations, and owned its frontend and backend.',
+      'Took over Product Go, a Jira add-on installed by more than 1,800 organizations, and owned its frontend and backend.',
       'Owned the sign-in and billing side of the platform behind two SaaS products in production.',
       'Built the drawing and flowchart features of Mocky for Jira and Confluence.',
     ],
