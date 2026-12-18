@@ -34,13 +34,17 @@ row of medals.
 
 ### The demos
 
-Two ideas from Product Go, drawn as moving pictures with a made-up shop and made-up customers.
+Ideas from Product Go and Speedrun English, drawn as moving pictures. The shop, its customers and the
+learner are made up. To add an app or a demo, add it to `demoApps` in `src/data/demos.ts` and give its
+picture to `src/demos/DemosPage.tsx`.
 
-| Path                 | What lives there                                                          |
-| -------------------- | ------------------------------------------------------------------------- |
-| `src/data/demos.ts`  | Every word, theme and persona on the demos page                           |
-| `src/demos/board/`   | 1,000 card frames in perspective on one canvas, filled only in the light  |
-| `src/demos/persona/` | The drag-and-drop poster, the stories it produces and the app they change |
+| Path                   | What lives there                                                          |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `src/data/demos.ts`    | The apps, their demos, the themes and the personas                        |
+| `src/demos/board/`     | 1,000 card frames in perspective on one canvas, filled only in the light  |
+| `src/demos/persona/`   | The drag-and-drop poster, the stories it produces and the app they change |
+| `src/data/speedrun.ts` | The word cards of the three Speedrun English demos                        |
+| `src/demos/speedrun/`  | The typing drill, Hold the Line on one canvas, and Letter Rise            |
 
 Each demo plays by itself until the visitor touches it. With reduced motion turned on, nothing
 plays and the finished picture is shown instead.

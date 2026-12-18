@@ -1,37 +1,112 @@
-// Every word on the demos page. The shop, its customers and its stories are
-// made up for this page.
+// The words on the demos page, app by app. The shop, its customers and its
+// stories are made up for this page.
 
 export const demosPage = {
   title: 'Try the work.',
   intro:
-    'Two ideas from Product Go, a Jira add-on for product teams, drawn as pictures that move. Both play by themselves. Touch anything to take over.',
-  note: 'Drawn from scratch for this page, with a made-up shop and made-up customers. These are illustrations, not the screens or the code of Product Go.',
+    'Moving pictures of things I built: what each one does, and why it helps. They play by themselves. Type, drag or tap to take over.',
+  note: 'Drawn from scratch for this page. These are illustrations, not the screens or the code of the apps. The shop, its customers and the learner who plays on their own are made up.',
 }
 
-export type DemoCopy = { id: string; title: string; summary: string; lines: string[] }
+export const demoIds = ['board', 'persona', 'drill', 'line', 'letters'] as const
+export type DemoId = (typeof demoIds)[number]
 
-export const boardCopy: DemoCopy = {
-  id: 'board',
-  title: 'A 1,000-card board that stays smooth',
-  summary:
-    'A big product team can have 1,000 cards on one board. Drawing all of them at once makes the page slow to scroll and drag.',
-  lines: [
-    'Product Go draws a card in full only while it is on screen.',
-    'Every other card is an empty frame of the same size, so nothing jumps when it fills.',
-    'Drag the light around, or draw all 1,000 to see what the page is spared.',
-  ],
+export type DemoCopy = {
+  id: DemoId
+  // Two or three words, for the list at the top of the page.
+  short: string
+  title: string
+  summary: string
+  lines: string[]
 }
 
-export const personaCopy: DemoCopy = {
-  id: 'persona',
-  title: 'Know the customer, then write the story',
-  summary:
-    'A persona is a one-page portrait of one group of customers. It keeps a team building for a real kind of person, not for everyone at once.',
-  lines: [
-    'In Product Go, a team drags blocks onto the page and picks its colors.',
-    'The finished persona goes on a goal of the board, next to the stories written for that customer.',
-  ],
+// `slug` is the chapter of the same project on the portfolio.
+export type DemoApp = {
+  slug: string
+  name: string
+  kind: string
+  summary: string
+  demos: DemoCopy[]
 }
+
+export const demoApps: DemoApp[] = [
+  {
+    slug: 'product-go',
+    name: 'Product Go',
+    kind: 'Jira add-on, DevSamurai',
+    summary:
+      'A planning board for product teams. Two ideas from it: keep a huge board light, and keep the customer in sight.',
+    demos: [
+      {
+        id: 'board',
+        short: 'The board',
+        title: 'A 1,000-card board that stays smooth',
+        summary:
+          'A big product team can have 1,000 cards on one board. Drawing all of them at once makes the page slow to scroll and drag.',
+        lines: [
+          'Product Go draws a card in full only while it is on screen.',
+          'Every other card is an empty frame of the same size, so nothing jumps when it fills.',
+          'Drag the light around, or draw all 1,000 to see what the page is spared.',
+        ],
+      },
+      {
+        id: 'persona',
+        short: 'The persona',
+        title: 'Know the customer, then write the story',
+        summary:
+          'A persona is a one-page portrait of one group of customers. It keeps a team building for a real kind of person, not for everyone at once.',
+        lines: [
+          'In Product Go, a team drags blocks onto the page and picks its colors.',
+          'The finished persona goes on a goal of the board, next to the stories written for that customer.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'speedrun-english',
+    name: 'Speedrun English',
+    kind: 'macOS game, personal project',
+    summary:
+      'A game that teaches English words to Vietnamese speakers. The idea is extreme repetition: meet a word so many times that it stays, and make every time feel like play.',
+    demos: [
+      {
+        id: 'drill',
+        short: 'The typing drill',
+        title: 'Cover one part, keep the word',
+        summary:
+          'Flash cards at full speed. The same few words keep coming back, and each time another part of the card is covered.',
+        lines: [
+          'In the app, a learner covers the meaning, the letters, or both.',
+          'Whatever is covered can be worked out from what still shows.',
+          'Here, every repeat prints the word a little darker. That is the memory forming.',
+        ],
+      },
+      {
+        id: 'line',
+        short: 'Hold the Line',
+        title: 'Remember it before it lands',
+        summary:
+          'Meanings fall from the sky like supply drops. Type the English word in time and the crate bursts.',
+        lines: [
+          'Played again and again, it trains one reflex: see the meaning, know the word.',
+          'Watch the lines climb. Each round, the same words are caught higher up.',
+          'Once words come by themselves, a sentence is easy to build.',
+        ],
+      },
+      {
+        id: 'letters',
+        short: 'Letter Rise',
+        title: 'A gentle start, full of hints',
+        summary:
+          'The calm game. It wakes the memory softly, with clues that all point to the same word.',
+        lines: [
+          'The meaning, a sentence with a gap and one place per letter leave little room for another word.',
+          'The letters are already there. A hint lights up the right ones.',
+        ],
+      },
+    ],
+  },
+]
 
 export const blockIds = [
   'photo',

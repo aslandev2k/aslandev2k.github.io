@@ -30,9 +30,75 @@
   line-height: 1.45;
 }
 
+/* What is on the page, app by app. */
+.demos-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px clamp(40px, 6vw, 96px);
+}
+
+.demos-index a {
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.demos-index a:hover {
+  color: var(--blue);
+}
+
+.demos-index > div > a {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.demos-index ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 16px;
+  list-style: none;
+}
+
+.demos-index li a {
+  text-decoration: underline;
+  text-decoration-color: var(--blue);
+  text-underline-offset: 4px;
+}
+
+.demo-app {
+  border-top: 4px solid var(--ink);
+}
+
+.demo-app + .demo-app {
+  margin-top: 140px;
+}
+
+.demo-app-head {
+  padding: 40px var(--page-inset) 64px;
+}
+
+.demo-app-head h2 {
+  color: var(--blue);
+  font-family: var(--serif);
+  font-size: clamp(64px, 10vw, 152px);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.demo-app-head .demo-summary {
+  margin-top: 24px;
+}
+
 .demo {
   padding-top: 56px;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule);
 }
 
 .demo + .demo {
@@ -45,9 +111,9 @@
   padding-inline: var(--page-inset);
 }
 
-.demo-head h2 {
+.demo-head h3 {
   font-family: var(--serif);
-  font-size: clamp(42px, 5.4vw, 84px);
+  font-size: clamp(40px, 4.8vw, 72px);
   font-weight: 400;
   line-height: 0.98;
   letter-spacing: -0.015em;
@@ -100,7 +166,7 @@
   outline-offset: -4px;
 }
 
-.board-art-foot {
+.art-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -138,6 +204,678 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+/* ---------- The typing drill ---------- */
+
+/* The serif has no Vietnamese letters, so Vietnamese is always set in the sans. */
+.demos-page [lang="vi"] {
+  font-family: var(--sans);
+}
+
+.ink-drill {
+  margin-top: 40px;
+}
+
+.ink-stage {
+  position: relative;
+  display: block;
+  height: clamp(440px, 64svh, 600px);
+  margin-inline: var(--page-inset);
+  cursor: text;
+  container-type: inline-size;
+}
+
+.ink-input {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  font-size: 16px;
+  opacity: 0;
+}
+
+.ink-sheet,
+.ink-pile {
+  position: absolute;
+  inset: 0 10px 14px 0;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper-light);
+}
+
+.ink-pile {
+  box-shadow:
+    4px 5px 0 -1px var(--paper-light),
+    4px 5px 0 0 var(--ink),
+    9px 11px 0 -1px var(--paper-light),
+    9px 11px 0 0 var(--ink);
+}
+
+.ink-sheet {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(22px, 3.4cqw, 44px);
+  overflow: hidden;
+}
+
+.ink-sheet p {
+  position: relative;
+  margin: 0;
+}
+
+/* The finished word, written over the whole sheet, darker with every repeat. */
+.ink-sheet .ink-lines {
+  position: absolute;
+  inset: -0.2em -3em -0.2em -0.3em;
+  overflow: hidden;
+  font-family: var(--serif);
+  font-size: clamp(34px, 4.6cqw, 60px);
+  line-height: 0.98;
+  opacity: calc(var(--prints) * 0.05);
+  word-spacing: 0.06em;
+}
+
+.ink-stage:focus-within .ink-sheet {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--blue);
+}
+
+.ink-meaning {
+  grid-column: 1 / -1;
+  justify-self: center;
+  font-size: clamp(25px, 3.4cqw, 44px);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.ink-word {
+  grid-column: 1 / -1;
+  align-self: center;
+  justify-self: center;
+  font-family: var(--serif);
+  font-size: clamp(112px, 27cqw, 340px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.ink-word > span {
+  position: relative;
+  display: inline-block;
+}
+
+.ink-word [data-letter="typed"] {
+  color: color-mix(in srgb, var(--ink) calc(var(--ink-depth) * 100%), transparent);
+}
+
+.ink-word [data-letter="waiting"] {
+  color: transparent;
+  -webkit-text-stroke: 1.2px var(--rule-strong);
+}
+
+.ink-word [data-letter="covered"] {
+  color: transparent;
+}
+
+.ink-word [data-letter="covered"]::after {
+  position: absolute;
+  right: 0.02em;
+  bottom: 0.08em;
+  left: 0.02em;
+  height: 5px;
+  background: var(--rule-strong);
+  content: "";
+}
+
+.ink-word [data-next="true"]::before {
+  position: absolute;
+  right: 0.02em;
+  bottom: 0.08em;
+  left: 0.02em;
+  z-index: 1;
+  height: 5px;
+  background: var(--blue);
+  content: "";
+}
+
+.ink-print {
+  position: relative;
+  display: inline-block;
+  color: color-mix(in srgb, var(--ink) calc(var(--ink-depth) * 100%), transparent);
+}
+
+.ink-ghost {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  opacity: 0.32;
+}
+
+/* A stroke of the brush over the part that is covered. */
+.ink-cover {
+  position: relative;
+  display: inline-block;
+}
+
+.ink-cover::after {
+  position: absolute;
+  inset: 0.02em -0.35em;
+  background: var(--ink);
+  clip-path: polygon(
+    0 22%,
+    2% 6%,
+    30% 2%,
+    62% 7%,
+    98% 0,
+    100% 18%,
+    97% 34%,
+    100% 58%,
+    96% 94%,
+    70% 100%,
+    38% 94%,
+    4% 99%,
+    1% 80%,
+    3% 52%
+  );
+  content: "";
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.28s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.ink-cover[data-covered="true"]::after {
+  transform: none;
+  transform-origin: left;
+}
+
+/* A peek, as in the app. */
+.ink-cover[data-covered="true"]:hover::after {
+  transform: scaleX(0.04);
+}
+
+.ink-sound {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--blue);
+  font-family: var(--mono);
+  font-size: clamp(15px, 1.6cqw, 19px);
+}
+
+.ink-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 44px;
+}
+
+.ink-wave i {
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.ink-sentence {
+  align-self: center;
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.6cqw, 32px);
+  line-height: 1.2;
+}
+
+.ink-sentence .ink-cover::after {
+  inset-inline: -0.06em;
+}
+
+.ink-sentence .ink-cover {
+  color: var(--blue);
+  font-style: italic;
+}
+
+.ink-end {
+  align-content: center;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto;
+  font-family: var(--serif);
+  font-size: clamp(42px, 7cqw, 92px);
+  line-height: 1.02;
+}
+
+.ink-end span:last-child {
+  color: var(--blue);
+  font-style: italic;
+}
+
+.ink-slip {
+  position: absolute;
+  inset: 0 10px 14px 0;
+  border: 4px solid var(--red);
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The same five words, getting darker. */
+.ink-ledger {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px clamp(22px, 4vw, 56px);
+  margin: 26px 0 34px;
+  padding: 0 var(--page-inset);
+  list-style: none;
+}
+
+.ink-ledger li {
+  font-family: var(--serif);
+  font-size: clamp(32px, 3.6vw, 52px);
+  line-height: 1.1;
+}
+
+.ink-tally {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.ink-tally i {
+  width: 14px;
+  height: 4px;
+  background: var(--rule);
+}
+
+.ink-tally i[data-on="true"] {
+  background: var(--ink);
+}
+
+.ink-ledger [data-now="true"] .ink-tally i[data-on="true"] {
+  background: var(--blue);
+}
+
+/* ---------- Hold the Line ---------- */
+
+.line-art {
+  margin-top: 40px;
+}
+
+.line-sky {
+  --cyan: #46e1ff;
+  position: relative;
+  margin-bottom: 34px;
+  overflow: hidden;
+  background: #04061a;
+}
+
+.line-sky canvas {
+  display: block;
+  width: 100%;
+  height: clamp(580px, 88svh, 900px);
+}
+
+.line-input {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  width: min(420px, 78%);
+  height: 60px;
+  padding: 0 18px;
+  border: 1.5px solid var(--cyan);
+  border-radius: 10px;
+  background: rgb(4 6 26 / 0.78);
+  box-shadow:
+    0 0 22px rgb(70 225 255 / 0.45),
+    inset 0 0 18px rgb(70 225 255 / 0.18);
+  color: #f2f5ff;
+  caret-color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-shadow: 0 0 14px rgb(70 225 255 / 0.9);
+  transform: translateX(-50%);
+}
+
+.line-input::placeholder {
+  color: #aeb9da;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 0.75;
+  text-shadow: none;
+}
+
+.line-input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.line-count strong {
+  min-width: 1.15em;
+}
+
+/* ---------- Letter Rise ---------- */
+
+.pond-art {
+  margin-top: 40px;
+}
+
+.pond {
+  --size: 76px;
+  --gap: 92px;
+  --slots-y: 218px;
+  --water-y: 52%;
+  position: relative;
+  height: 640px;
+  margin-inline: var(--page-inset);
+  overflow: hidden;
+  container-type: inline-size;
+  border-radius: 6px;
+}
+
+.pond-clues {
+  position: relative;
+  text-align: center;
+}
+
+.pond-clues p {
+  margin: 0;
+}
+
+.pond-meaning {
+  font-size: clamp(34px, 5cqw, 60px);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.pond-sentence {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-family: var(--serif);
+  font-size: clamp(23px, 2.6cqw, 32px);
+  line-height: 1.3;
+}
+
+.pond-sentence span {
+  display: inline-block;
+  min-width: 2.6em;
+  border-bottom: 2px solid var(--ink);
+  color: var(--blue);
+  font-style: italic;
+  line-height: 1.1;
+}
+
+.pond-slots i {
+  position: absolute;
+  top: calc(var(--slots-y) + var(--size) / 2 + 8px);
+  left: calc(50% + var(--slot) * var(--gap) - var(--size) / 2);
+  width: var(--size);
+  height: 3px;
+  background: var(--rule-strong);
+  transition: background 0.2s;
+}
+
+.pond-slots i[data-next="true"] {
+  background: var(--blue);
+}
+
+.pond-water {
+  position: absolute;
+  inset: var(--water-y) 0 0;
+  background: linear-gradient(
+    color-mix(in srgb, var(--blue) 15%, transparent),
+    color-mix(in srgb, var(--blue) 3%, transparent)
+  );
+}
+
+.pond-water svg {
+  position: absolute;
+  top: -12px;
+  left: 0;
+  width: 200%;
+  height: 24px;
+}
+
+.pond-water path {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.pond-drop {
+  position: absolute;
+  top: var(--wide-y);
+  left: var(--wide-x);
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: calc(var(--size) * 0.6);
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    top 0.7s cubic-bezier(0.3, 1.35, 0.5, 1),
+    left 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.5s;
+}
+
+.pond-drop span {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding-bottom: 0.14em;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper-light);
+  place-items: center;
+  transition:
+    background 0.35s,
+    border-color 0.35s,
+    color 0.35s,
+    scale 0.35s;
+}
+
+.pond-drop:hover span {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.pond-drop[data-lit="true"] span,
+.pond-drop[data-picked="true"] span {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--paper-light);
+}
+
+.pond-drop[data-lit="true"] span {
+  scale: 1.12;
+}
+
+.pond-drop[data-picked="true"] {
+  top: var(--slots-y);
+  left: calc(50% + var(--slot) * var(--gap));
+  z-index: 1;
+  cursor: default;
+}
+
+.pond-drop[data-done="true"] span {
+  border-color: transparent;
+  background: transparent;
+  color: var(--blue);
+  scale: 1.3;
+}
+
+.pond-status {
+  align-self: center;
+  color: var(--ink-soft);
+  font-size: 17px;
+}
+
+.pond-art .art-foot {
+  margin-top: 24px;
+}
+
+@container (max-width: 760px) {
+  .pond-drop {
+    top: var(--slim-y);
+    left: var(--slim-x);
+  }
+}
+
+@media (max-width: 860px) {
+  .pond {
+    --size: 52px;
+    --gap: 56px;
+    --slots-y: 182px;
+    --water-y: 42%;
+    height: 600px;
+  }
+
+  .ink-stage {
+    height: 470px;
+  }
+
+  .ink-sheet {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .ink-ledger {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ink-ledger li {
+    font-size: 27px;
+  }
+
+  .ink-tally {
+    gap: 3px;
+  }
+
+  .ink-tally i {
+    width: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ink-sheet[data-leaving="false"] {
+    animation: sheet-in 0.2s ease-out both;
+  }
+
+  .ink-sheet[data-leaving="true"] {
+    z-index: 1;
+    animation: sheet-out 0.38s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+    pointer-events: none;
+  }
+
+  .ink-wave i {
+    animation: wave 0.5s ease-in-out 2 alternate;
+  }
+
+  .ink-slip {
+    animation: slip 0.35s ease-out;
+  }
+
+  .pond-drop {
+    animation: drop-rise 1s var(--late) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
+
+  .pond-drop[data-picked="false"] span {
+    animation: drop-bob 4.2s var(--bob) ease-in-out infinite alternate;
+  }
+
+  .pond-drop span[data-refused="true"] {
+    animation: drop-refuse 0.4s ease-out;
+  }
+
+  .pond-clues {
+    animation: clue-in 0.6s ease-out both;
+  }
+
+  .pond-water svg {
+    animation: water-drift 14s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-sheet[data-leaving="true"] {
+    display: none;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translate(6px, 8px);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translate(-115%, -12%) rotate(-9deg);
+  }
+}
+
+@keyframes wave {
+  from {
+    transform: scaleY(0.3);
+  }
+}
+
+@keyframes slip {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes drop-rise {
+  from {
+    opacity: 0;
+    transform: translateY(180px);
+  }
+}
+
+@keyframes drop-bob {
+  from {
+    translate: -3px -5px;
+  }
+  to {
+    translate: 3px 6px;
+  }
+}
+
+@keyframes drop-refuse {
+  20%,
+  60% {
+    translate: -7px 0;
+  }
+  40%,
+  80% {
+    translate: 7px 0;
+  }
+}
+
+@keyframes clue-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes water-drift {
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 /* ---------- The persona ---------- */

@@ -1,4 +1,5 @@
 // Single source of truth for every word and number on the page.
+import type { DemoId } from './demos.ts'
 
 // `logo` is a file in public/logos, sized for the line of text it sits on.
 export type ExternalLink = {
@@ -105,7 +106,7 @@ export const figureCaptions: Record<FigureKey, string> = {
 }
 
 // A picture on the demos page that shows one idea from a project.
-export type ProjectDemo = { id: 'board' | 'persona'; title: string; text: string }
+export type ProjectDemo = { id: DemoId; title: string; text: string }
 
 export type Project = {
   slug: string
@@ -240,6 +241,11 @@ export const projects: Project[] = [
       'Brings each word back before it is forgotten, by scheduling reviews with FSRS, a spaced-repetition model.',
       'Kept the learning rules apart from the database, the sound and the screen: a rule that reaches for one does not compile.',
       'Covered the game with more than 3,000 automated tests.',
+    ],
+    demos: [
+      { id: 'drill', title: 'Typing drill', text: 'Repeat a word until it stays.' },
+      { id: 'line', title: 'Hold the Line', text: 'Recall it before it lands.' },
+      { id: 'letters', title: 'Letter Rise', text: 'Spell it, with plenty of hints.' },
     ],
     stack: ['Swift', 'SwiftUI', 'SpriteKit', 'SQLite', 'MCP', 'Sparkle', 'Swift Testing'],
     links: [

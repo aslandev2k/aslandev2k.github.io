@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import * as content from './content.ts'
 import * as demos from './demos.ts'
+import * as speedrun from './speedrun.ts'
 
 describe('the words on the site', () => {
   it('never uses a long dash', () => {
-    expect(JSON.stringify([content, demos])).not.toMatch(/[\u2013\u2014]/)
+    expect(JSON.stringify([content, demos, speedrun])).not.toMatch(/[\u2013\u2014]/)
   })
 
   it('gives every persona four stories, each from a different piece', () => {
@@ -25,10 +26,12 @@ describe('the words on the site', () => {
     expect(logos.filter(Boolean)).toHaveLength(2)
   })
 
-  it('links only to demos that exist', () => {
-    const ids = [demos.boardCopy.id, demos.personaCopy.id]
-    for (const project of content.projects) {
-      for (const demo of project.demos ?? []) expect(ids).toContain(demo.id)
-    }
+  it('links every demo from the chapter of its own app', () => {
+    const shown = demos.demoApps.flatMap((app) => app.demos.map((demo) => `${app.slug}/${demo.id}`))
+    const linked = content.projects.flatMap((project) =>
+      (project.demos ?? []).map((demo) => `${project.slug}/${demo.id}`),
+    )
+    expect(linked).toEqual(shown)
+    expect(shown.map((path) => path.split('/')[1])).toEqual([...demos.demoIds])
   })
 })

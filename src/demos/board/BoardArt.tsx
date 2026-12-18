@@ -101,7 +101,7 @@ export function BoardArt() {
         onPointerCancel={endDrag}
         onKeyDown={handleKey}
       />
-      <div className="board-art-foot">
+      <div className="art-foot">
         <p className="big-count" data-flood={flood}>
           <strong>{formatCount(drawn)}</strong>
           <span>
