@@ -1,5 +1,5 @@
 // The typing drill: five words, four passes. Each pass goes faster and covers
-// more of the card, and each time a word is typed it gets one more print of ink.
+// more of the card, and each time a word is typed it shines brighter.
 import { type DrillWord, drillWords } from '../../data/speedrun.ts'
 
 export type Cover = 'meaning' | 'letters'

@@ -5,8 +5,8 @@ import { type DemoApp, type DemoCopy, type DemoId, demoApps, demosPage } from '.
 import { BoardArt } from './board/BoardArt.tsx'
 import { PersonaStudio } from './persona/PersonaStudio.tsx'
 import { HoldTheLine } from './speedrun/HoldTheLine.tsx'
-import { InkDrill } from './speedrun/InkDrill.tsx'
-import { LetterPond } from './speedrun/LetterPond.tsx'
+import { LetterRise } from './speedrun/LetterRise.tsx'
+import { TypingDrill } from './speedrun/TypingDrill.tsx'
 
 const links: NavLink[] = [
   { href: '/', label: 'Portfolio' },
@@ -16,9 +16,9 @@ const links: NavLink[] = [
 const pictures: Record<DemoId, ComponentType> = {
   board: BoardArt,
   persona: PersonaStudio,
-  drill: InkDrill,
+  drill: TypingDrill,
   line: HoldTheLine,
-  letters: LetterPond,
+  letters: LetterRise,
 }
 
 function Demo({ copy }: { copy: DemoCopy }) {

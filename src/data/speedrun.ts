@@ -58,9 +58,9 @@ export const lineSentence: { text: string; word?: string }[] = [
 ]
 export const lineSentenceMeaning = 'Hy vọng là một ánh sáng nhỏ trong đêm.'
 
-export type PondWord = { word: string; meaning: string; before: string; after: string }
+export type SeaWord = { word: string; meaning: string; before: string; after: string }
 
-export const pondWords: PondWord[] = [
+export const seaWords: SeaWord[] = [
   { word: 'read', meaning: 'đọc', before: 'I ', after: ' a book before bed.' },
   { word: 'water', meaning: 'nước', before: 'A glass of ', after: ', please.' },
   { word: 'early', meaning: 'sớm', before: 'She gets up ', after: ' to run.' },

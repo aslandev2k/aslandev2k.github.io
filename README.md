@@ -45,6 +45,7 @@ picture to `src/demos/DemosPage.tsx`.
 | `src/demos/persona/`   | The drag-and-drop poster, the stories it produces and the app they change |
 | `src/data/speedrun.ts` | The word cards of the three Speedrun English demos                        |
 | `src/demos/speedrun/`  | The typing drill, Hold the Line on one canvas, and Letter Rise            |
+| `public/demos-art/`    | The art of Hold the Line and Letter Rise, from Speedrun English itself    |
 
 Each demo plays by itself until the visitor touches it. With reduced motion turned on, nothing
 plays and the finished picture is shown instead.

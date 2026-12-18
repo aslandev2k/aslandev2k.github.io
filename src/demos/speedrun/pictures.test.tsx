@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { drillWords, pondWords } from '../../data/speedrun.ts'
+import { drillWords, seaWords } from '../../data/speedrun.ts'
 import { HoldTheLine } from './HoldTheLine.tsx'
-import { InkDrill } from './InkDrill.tsx'
-import { LetterPond } from './LetterPond.tsx'
+import { LetterRise } from './LetterRise.tsx'
+import { TypingDrill } from './TypingDrill.tsx'
 
 let reducedMotion = false
 let onScreen: ((seen: boolean) => void)[] = []
@@ -64,7 +64,7 @@ describe('the typing drill on the page', () => {
   const field = () => screen.getByRole('textbox')
 
   it('plays by itself only while it is on screen', () => {
-    render(<InkDrill />)
+    render(<TypingDrill />)
     wait(5000)
     expect(count()).toBe(0)
     show()
@@ -77,17 +77,18 @@ describe('the typing drill on the page', () => {
   })
 
   it('runs through all twenty repeats and starts over', () => {
-    render(<InkDrill />)
+    render(<TypingDrill />)
     show()
     while (count() < 20) wait(200)
     wait(1000)
     expect(screen.getByText('Now try to forget one.')).toBeTruthy()
+    expect(document.querySelectorAll('.drill-echoes span')).toHaveLength(20)
     wait(4500)
     expect(count()).toBeLessThan(2)
   })
 
   it('stops playing when the visitor types, and takes the word from them', () => {
-    render(<InkDrill />)
+    render(<TypingDrill />)
     show()
     fireEvent.change(field(), { target: { value: 'hope' } })
     expect(count()).toBe(1)
@@ -100,14 +101,14 @@ describe('the typing drill on the page', () => {
 
   it('stays still with reduced motion', () => {
     reducedMotion = true
-    render(<InkDrill />)
+    render(<TypingDrill />)
     show()
     wait(6000)
     expect(count()).toBe(0)
   })
 
   it('is silent until sound is turned on', () => {
-    render(<InkDrill />)
+    render(<TypingDrill />)
     show()
     wait(4000)
     expect(spoken).toEqual([])
@@ -118,31 +119,45 @@ describe('the typing drill on the page', () => {
 })
 
 describe('Letter Rise on the page', () => {
-  const pond = () => screen.getByRole('group')
+  const sea = () => screen.getByRole('group')
 
   it('lights the hint, spells the word and goes on to the next', () => {
-    render(<LetterPond />)
+    render(<LetterRise />)
     show()
     wait(1600)
-    expect(document.querySelectorAll('[data-lit="true"]')).toHaveLength(pondWords[0].word.length)
+    expect(document.querySelectorAll('[data-lit="true"]')).toHaveLength(seaWords[0].word.length)
     wait(3000)
-    expect(document.querySelector('.pond-sentence')?.textContent).toBe('I read a book before bed.')
+    expect(document.querySelector('.sea-sentence')?.textContent).toBe('I read a book before bed.')
     wait(3000)
-    expect(screen.getByText(pondWords[1].meaning)).toBeTruthy()
+    expect(screen.getByText(seaWords[1].meaning)).toBeTruthy()
+  })
+
+  it('lets in more light with every letter', () => {
+    render(<LetterRise />)
+    show()
+    const light = () => Number(sea().style.getPropertyValue('--light'))
+    let before = light()
+    for (const key of seaWords[0].word) {
+      fireEvent.keyDown(sea(), { key })
+      expect(light()).toBeGreaterThan(before)
+      before = light()
+    }
+    wait(3000)
+    expect(light()).toBe(before)
   })
 
   it('takes letters from the keyboard and from a press', () => {
-    render(<LetterPond />)
+    render(<LetterRise />)
     show()
-    fireEvent.keyDown(pond(), { key: 'r' })
+    fireEvent.keyDown(sea(), { key: 'r' })
     fireEvent.click(screen.getAllByRole('button', { name: 'e' })[0])
-    fireEvent.keyDown(pond(), { key: 'q' })
-    expect(document.querySelectorAll('.pond-drop[data-picked="true"]')).toHaveLength(2)
+    fireEvent.keyDown(sea(), { key: 'q' })
+    expect(document.querySelectorAll('.sea-drop[data-picked="true"]')).toHaveLength(2)
     wait(5000)
-    expect(document.querySelectorAll('.pond-drop[data-picked="true"]')).toHaveLength(2)
-    fireEvent.keyDown(pond(), { key: 'a' })
-    fireEvent.keyDown(pond(), { key: 'd' })
-    expect(document.querySelector('.pond-sentence')?.textContent).toBe('I read a book before bed.')
+    expect(document.querySelectorAll('.sea-drop[data-picked="true"]')).toHaveLength(2)
+    fireEvent.keyDown(sea(), { key: 'a' })
+    fireEvent.keyDown(sea(), { key: 'd' })
+    expect(document.querySelector('.sea-sentence')?.textContent).toBe('I read a book before bed.')
   })
 })
 

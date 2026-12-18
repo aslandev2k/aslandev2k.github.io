@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { drillWords, lineSentence, lineWords, pondWords } from '../../data/speedrun.ts'
+import { drillWords, lineSentence, lineWords, seaWords } from '../../data/speedrun.ts'
 import {
   cardOf,
   type DrillState,
@@ -21,7 +21,7 @@ import {
   ROUNDS,
   step,
 } from './line.ts'
-import { createPond, isSpelled, litDrops, nextDrop, POND_SIZE, play, wordOf } from './pond.ts'
+import { createSea, isSpelled, litDrops, nextDrop, play, SEA_SIZE, wordOf } from './sea.ts'
 
 describe('the typing drill', () => {
   const typeWord = (state: DrillState) =>
@@ -159,34 +159,34 @@ describe('Hold the Line', () => {
 
 describe('Letter Rise', () => {
   it('always floats the letters of the word, for every word and the round after', () => {
-    let pond = createPond()
-    for (let turn = 0; turn < pondWords.length * 3; turn++) {
-      expect(pond.drops).toHaveLength(POND_SIZE)
-      expect(new Set(pond.drops.map((drop) => drop.id)).size).toBe(POND_SIZE)
-      pond = play(pond, { type: 'hint' })
-      expect([...litDrops(pond)]).toHaveLength(wordOf(pond).word.length)
-      for (const letter of wordOf(pond).word) pond = play(pond, { type: 'letter', letter })
-      expect(isSpelled(pond)).toBe(true)
-      pond = play(pond, { type: 'next' })
-      expect(pond.picked).toEqual([])
+    let sea = createSea()
+    for (let turn = 0; turn < seaWords.length * 3; turn++) {
+      expect(sea.drops).toHaveLength(SEA_SIZE)
+      expect(new Set(sea.drops.map((drop) => drop.id)).size).toBe(SEA_SIZE)
+      sea = play(sea, { type: 'hint' })
+      expect([...litDrops(sea)]).toHaveLength(wordOf(sea).word.length)
+      for (const letter of wordOf(sea).word) sea = play(sea, { type: 'letter', letter })
+      expect(isSpelled(sea)).toBe(true)
+      sea = play(sea, { type: 'next' })
+      expect(sea.picked).toEqual([])
     }
   })
 
   it('refuses a letter that does not fit, and shakes that drop', () => {
-    const pond = createPond()
-    const wrong = pond.drops.find((drop) => drop.letter !== 'r')
-    const after = play(pond, { type: 'drop', id: wrong?.id ?? -1 })
+    const sea = createSea()
+    const wrong = sea.drops.find((drop) => drop.letter !== 'r')
+    const after = play(sea, { type: 'drop', id: wrong?.id ?? -1 })
     expect(after.picked).toEqual([])
     expect(after.refused).toEqual({ id: wrong?.id, times: 1 })
-    expect(play(pond, { type: 'letter', letter: 'z' }).picked).toEqual([])
+    expect(play(sea, { type: 'letter', letter: 'z' }).picked).toEqual([])
   })
 
   it('keeps the drops that were not used where they are', () => {
-    let pond = createPond()
-    for (let at = 0; at < 4; at++) pond = play(pond, { type: 'drop', id: nextDrop(pond)?.id ?? -1 })
-    const after = play(pond, { type: 'next' })
-    for (const [at, drop] of pond.drops.entries()) {
-      expect(after.drops[at].id === drop.id).toBe(!pond.picked.includes(drop.id))
+    let sea = createSea()
+    for (let at = 0; at < 4; at++) sea = play(sea, { type: 'drop', id: nextDrop(sea)?.id ?? -1 })
+    const after = play(sea, { type: 'next' })
+    for (const [at, drop] of sea.drops.entries()) {
+      expect(after.drops[at].id === drop.id).toBe(!sea.picked.includes(drop.id))
     }
   })
 })

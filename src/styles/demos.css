@@ -213,20 +213,33 @@
   font-family: var(--sans);
 }
 
-.ink-drill {
+.drill-art {
   margin-top: 40px;
 }
 
-.ink-stage {
+.drill-stage {
+  --teal: 102 190 201;
+  --shine: 168 240 250;
   position: relative;
-  display: block;
-  height: clamp(440px, 64svh, 600px);
-  margin-inline: var(--page-inset);
-  cursor: text;
-  container-type: inline-size;
+  height: clamp(640px, 88svh, 860px);
+  margin-bottom: 34px;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 55% at 50% 44%, rgb(var(--teal) / 0.13), transparent 70%),
+    linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px) 50% 0 / 40px 40px,
+    #050507;
+  color: #e8e9ec;
+  container-type: size;
 }
 
-.ink-input {
+.drill-field {
+  position: absolute;
+  inset: 0;
+  cursor: text;
+}
+
+.drill-input {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -238,261 +251,334 @@
   opacity: 0;
 }
 
-.ink-sheet,
-.ink-pile {
+/* Every finished word stays behind, brighter the more it was repeated. */
+.drill-echoes span {
   position: absolute;
-  inset: 0 10px 14px 0;
-  border: 1px solid var(--ink);
-  border-radius: 6px;
-  background: var(--paper-light);
+  top: calc(var(--y) * 1%);
+  left: calc(var(--x) * 1%);
+  color: rgb(var(--shine) / calc(0.12 + var(--glow) * 0.8));
+  font-size: calc(clamp(20px, 2.5cqw, 36px) * (0.62 + var(--glow) * 0.5));
+  font-weight: 500;
+  line-height: 1;
+  text-shadow:
+    0 0 14px rgb(var(--teal) / calc(var(--glow) * 0.9)),
+    0 0 44px rgb(var(--teal) / calc(var(--glow) * 0.7));
+  translate: -50% -50%;
 }
 
-.ink-pile {
+.drill-echoes i {
+  display: block;
+  font-style: normal;
+}
+
+.drill-card,
+.drill-pile,
+.drill-pile::before {
+  border: 1px solid rgb(var(--teal) / 0.22);
+  border-radius: 22px;
+  background: linear-gradient(170deg, rgb(20 27 32 / 0.96), rgb(9 11 15 / 0.96) 55%);
+}
+
+.drill-card,
+.drill-pile {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  width: min(800px, 100% - 2 * var(--page-inset));
+  height: min(500px, 70%);
+  translate: -50% -50%;
+}
+
+/* The cards still to come, further back in the dark. */
+.drill-pile {
+  border-color: rgb(var(--teal) / 0.5);
+  opacity: 0.75;
+  transform: translateY(-20px) scale(0.955);
+}
+
+.drill-pile::before {
+  position: absolute;
+  inset: -1px;
+  border-color: rgb(var(--teal) / 0.4);
+  opacity: 0.7;
+  content: "";
+  transform: translateY(-19px) scale(0.955);
+}
+
+.drill-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
   box-shadow:
-    4px 5px 0 -1px var(--paper-light),
-    4px 5px 0 0 var(--ink),
-    9px 11px 0 -1px var(--paper-light),
-    9px 11px 0 0 var(--ink);
+    0 40px 90px rgb(0 0 0 / 0.7),
+    inset 0 1px 0 rgb(255 255 255 / 0.07);
+  text-align: center;
 }
 
-.ink-sheet {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-rows: auto 1fr auto;
-  padding: clamp(22px, 3.4cqw, 44px);
-  overflow: hidden;
+.drill-card[data-done="true"] {
+  border-color: rgb(var(--teal) / calc(0.3 + var(--glow) * 0.6));
+  box-shadow:
+    0 0 calc(40px + var(--glow) * 90px) rgb(var(--teal) / calc(0.12 + var(--glow) * 0.34)),
+    inset 0 0 70px rgb(var(--teal) / calc(var(--glow) * 0.14));
 }
 
-.ink-sheet p {
-  position: relative;
+.drill-field:focus-within .drill-card[data-leaving="false"] {
+  outline: 2px solid rgb(var(--teal));
+  outline-offset: 4px;
+}
+
+.drill-card p {
   margin: 0;
 }
 
-/* The finished word, written over the whole sheet, darker with every repeat. */
-.ink-sheet .ink-lines {
-  position: absolute;
-  inset: -0.2em -3em -0.2em -0.3em;
-  overflow: hidden;
-  font-family: var(--serif);
-  font-size: clamp(34px, 4.6cqw, 60px);
-  line-height: 0.98;
-  opacity: calc(var(--prints) * 0.05);
-  word-spacing: 0.06em;
-}
-
-.ink-stage:focus-within .ink-sheet {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 2px var(--blue);
-}
-
-.ink-meaning {
-  grid-column: 1 / -1;
-  justify-self: center;
-  font-size: clamp(25px, 3.4cqw, 44px);
+.drill-meaning {
+  font-size: clamp(30px, 5cqw, 46px);
   font-weight: 500;
   line-height: 1.3;
 }
 
-.ink-word {
-  grid-column: 1 / -1;
-  align-self: center;
-  justify-self: center;
-  font-family: var(--serif);
-  font-size: clamp(112px, 27cqw, 340px);
-  line-height: 1;
-  letter-spacing: -0.02em;
+.drill-card .drill-sentence {
+  margin-top: 8px;
+  color: #c9cbd1;
+  font-size: clamp(17px, 2cqw, 21px);
+  line-height: 1.45;
+}
+
+.drill-sentence .drill-cover {
+  color: rgb(var(--teal));
+  font-weight: 600;
+}
+
+.drill-card .drill-sound {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+  color: #a4a7b0;
+  font-family: var(--mono);
+  font-size: clamp(17px, 2cqw, 21px);
+}
+
+.drill-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 44px;
+  color: rgb(var(--teal));
+  filter: drop-shadow(0 0 7px rgb(var(--teal) / 0.7));
+}
+
+.drill-wave i {
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* The line between the clues and the word. It lights up when the word is right. */
+.drill-beam {
+  position: relative;
+  width: min(560px, 84%);
+  height: 1px;
+  margin: 18px 0 clamp(14px, 3cqh, 28px);
+  background: #262a33;
+}
+
+.drill-beam::after {
+  position: absolute;
+  inset: -1px 0;
+  background: linear-gradient(90deg, transparent, rgb(var(--shine)), transparent);
+  box-shadow: 0 0 22px 2px rgb(var(--teal) / 0.55);
+  content: "";
+  opacity: 0;
+  transform: scaleX(0);
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.2s;
+}
+
+.drill-card[data-done="true"] .drill-beam::after {
+  opacity: 1;
+  transform: none;
+}
+
+.drill-word {
+  font-size: clamp(84px, 17cqw, 156px);
+  font-weight: 500;
+  line-height: 1.22;
   white-space: nowrap;
 }
 
-.ink-word > span {
+.drill-word span {
   position: relative;
   display: inline-block;
+  transition: color 0.12s;
 }
 
-.ink-word [data-letter="typed"] {
-  color: color-mix(in srgb, var(--ink) calc(var(--ink-depth) * 100%), transparent);
+.drill-word [data-letter="typed"] {
+  color: #f1fdff;
+  text-shadow:
+    0 0 calc(10px + var(--glow) * 16px) rgb(var(--teal) / 0.95),
+    0 0 calc(30px + var(--glow) * 60px) rgb(var(--teal) / calc(0.4 + var(--glow) * 0.5));
 }
 
-.ink-word [data-letter="waiting"] {
+.drill-word [data-letter="waiting"] {
+  color: #6f747f;
+}
+
+.drill-word [data-letter="covered"] {
   color: transparent;
-  -webkit-text-stroke: 1.2px var(--rule-strong);
 }
 
-.ink-word [data-letter="covered"] {
-  color: transparent;
-}
-
-.ink-word [data-letter="covered"]::after {
+.drill-word [data-letter="covered"]::after,
+.drill-word [data-next="true"]::before {
   position: absolute;
-  right: 0.02em;
-  bottom: 0.08em;
-  left: 0.02em;
-  height: 5px;
-  background: var(--rule-strong);
+  right: 0.03em;
+  bottom: 0;
+  left: 0.03em;
+  height: 4px;
+  border-radius: 2px;
+  background: #4a4f5a;
   content: "";
 }
 
-.ink-word [data-next="true"]::before {
-  position: absolute;
-  right: 0.02em;
-  bottom: 0.08em;
-  left: 0.02em;
+.drill-word [data-next="true"]::before {
   z-index: 1;
-  height: 5px;
-  background: var(--blue);
-  content: "";
+  background: rgb(var(--teal));
+  box-shadow:
+    0 0 16px rgb(var(--teal) / 0.9),
+    0 -0.3em 0.5em rgb(var(--teal) / 0.35);
 }
 
-.ink-print {
-  position: relative;
-  display: inline-block;
-  color: color-mix(in srgb, var(--ink) calc(var(--ink-depth) * 100%), transparent);
+.drill-word [data-next="true"] {
+  background: linear-gradient(transparent, rgb(var(--teal) / 0.2));
 }
 
-.ink-ghost {
-  position: absolute;
-  inset: 0;
-  color: var(--ink);
-  opacity: 0.32;
-}
-
-/* A stroke of the brush over the part that is covered. */
-.ink-cover {
+/* A hatched plate over the part that is covered, as in the app. */
+.drill-cover {
   position: relative;
   display: inline-block;
 }
 
-.ink-cover::after {
+.drill-cover::after {
   position: absolute;
-  inset: 0.02em -0.35em;
-  background: var(--ink);
-  clip-path: polygon(
-    0 22%,
-    2% 6%,
-    30% 2%,
-    62% 7%,
-    98% 0,
-    100% 18%,
-    97% 34%,
-    100% 58%,
-    96% 94%,
-    70% 100%,
-    38% 94%,
-    4% 99%,
-    1% 80%,
-    3% 52%
-  );
+  inset: 0.08em -0.22em;
+  border-radius: 7px;
+  background:
+    repeating-linear-gradient(-45deg, rgb(var(--teal) / 0.5) 0 2px, transparent 2px 9px), #12262a;
+  box-shadow: 0 0 20px rgb(var(--teal) / 0.22);
   content: "";
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.28s cubic-bezier(0.5, 0, 0.2, 1);
 }
 
-.ink-cover[data-covered="true"]::after {
+.drill-sentence .drill-cover::after {
+  inset-inline: 0;
+  border-radius: 4px;
+}
+
+.drill-cover[data-covered="true"]::after {
   transform: none;
   transform-origin: left;
 }
 
 /* A peek, as in the app. */
-.ink-cover[data-covered="true"]:hover::after {
+.drill-cover[data-covered="true"]:hover::after {
   transform: scaleX(0.04);
 }
 
-.ink-sound {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: var(--blue);
-  font-family: var(--mono);
-  font-size: clamp(15px, 1.6cqw, 19px);
-}
-
-.ink-wave {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  height: 44px;
-}
-
-.ink-wave i {
-  width: 3px;
-  border-radius: 2px;
-  background: currentColor;
-}
-
-.ink-sentence {
-  align-self: center;
-  font-family: var(--serif);
-  font-size: clamp(22px, 2.6cqw, 32px);
-  line-height: 1.2;
-}
-
-.ink-sentence .ink-cover::after {
-  inset-inline: -0.06em;
-}
-
-.ink-sentence .ink-cover {
-  color: var(--blue);
-  font-style: italic;
-}
-
-.ink-end {
-  align-content: center;
-  grid-template-columns: 1fr;
-  grid-template-rows: auto;
-  font-family: var(--serif);
-  font-size: clamp(42px, 7cqw, 92px);
-  line-height: 1.02;
-}
-
-.ink-end span:last-child {
-  color: var(--blue);
-  font-style: italic;
-}
-
-.ink-slip {
+.drill-end {
   position: absolute;
-  inset: 0 10px 14px 0;
-  border: 4px solid var(--red);
-  border-radius: 6px;
+  inset: 0 0 9%;
+  display: grid;
+  align-content: center;
+  gap: 0.15em;
+  padding-inline: var(--page-inset);
+  background: radial-gradient(50% 42% at 50% 50%, rgb(5 5 7 / 0.9) 40%, transparent);
+  font-size: clamp(36px, 6cqw, 78px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.drill-end span:last-child {
+  color: #f1fdff;
+  text-shadow:
+    0 0 22px rgb(var(--teal) / 0.95),
+    0 0 80px rgb(var(--teal) / 0.8);
+}
+
+.drill-slip {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 120px rgb(255 96 86 / 0.75);
   opacity: 0;
   pointer-events: none;
 }
 
-/* The same five words, getting darker. */
-.ink-ledger {
+/* The same five words, getting brighter. */
+.drill-ledger {
+  position: absolute;
+  right: 0;
+  bottom: 26px;
+  left: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px clamp(22px, 4vw, 56px);
-  margin: 26px 0 34px;
+  justify-content: center;
+  gap: clamp(12px, 4cqw, 56px);
+  margin: 0;
   padding: 0 var(--page-inset);
   list-style: none;
+  pointer-events: none;
 }
 
-.ink-ledger li {
-  font-family: var(--serif);
-  font-size: clamp(32px, 3.6vw, 52px);
-  line-height: 1.1;
+.drill-ledger li {
+  color: color-mix(in srgb, #f1fdff calc(var(--glow) * 100%), #6f747f);
+  font-size: clamp(16px, 2cqw, 25px);
+  font-weight: 500;
+  line-height: 1.2;
+  text-shadow: 0 0 20px rgb(var(--teal) / var(--glow));
 }
 
-.ink-tally {
+.drill-tally {
   display: flex;
   gap: 4px;
-  margin-top: 4px;
+  margin-top: 7px;
 }
 
-.ink-tally i {
-  width: 14px;
-  height: 4px;
-  background: var(--rule);
+.drill-tally i {
+  flex: 1;
+  min-width: 9px;
+  height: 3px;
+  border-radius: 2px;
+  background: #2e313b;
 }
 
-.ink-tally i[data-on="true"] {
-  background: var(--ink);
+.drill-tally i[data-on="true"] {
+  background: rgb(var(--teal));
+  box-shadow: 0 0 10px rgb(var(--teal) / 0.9);
 }
 
-.ink-ledger [data-now="true"] .ink-tally i[data-on="true"] {
-  background: var(--blue);
+@container (max-width: 760px) {
+  .drill-echoes span {
+    top: calc(var(--slim-y) * 1%);
+    left: calc(var(--slim-x) * 1%);
+    font-size: calc(17px * (0.66 + var(--glow) * 0.34));
+  }
+
+  .drill-card {
+    --x: var(--slim-x);
+    --y: var(--slim-y);
+  }
+
+  .drill-card,
+  .drill-pile {
+    top: 46%;
+    height: 56%;
+  }
 }
 
 /* ---------- Hold the Line ---------- */
@@ -558,271 +644,584 @@
 
 /* ---------- Letter Rise ---------- */
 
-.pond-art {
+.sea-art {
   margin-top: 40px;
 }
 
-.pond {
-  --size: 76px;
-  --gap: 92px;
-  --slots-y: 218px;
-  --water-y: 52%;
+.sea {
+  --size: clamp(76px, 6vw, 96px);
+  --tile: 66px;
+  --gap: 78px;
+  --slots-y: 318px;
+  --glass: 143 214 196;
+  --letters: "Fraunces", var(--serif);
   position: relative;
-  height: 640px;
-  margin-inline: var(--page-inset);
+  height: clamp(700px, 88svh, 860px);
+  margin-bottom: 34px;
   overflow: hidden;
-  container-type: inline-size;
-  border-radius: 6px;
+  background: linear-gradient(#0d4750, #08303a 42%, #04141b);
+  color: #f4fcfa;
+  container-type: size;
 }
 
-.pond-clues {
-  position: relative;
+/* The light from above, which grows with every letter. */
+.sea::before,
+.sea::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(74% 88% at 50% -12%, #2fb3ad, rgb(20 116 120 / 0.5) 45%, transparent);
+  content: "";
+  opacity: calc(0.34 + var(--light) * 0.66);
+  pointer-events: none;
+  transition: opacity 0.9s;
+}
+
+.sea::after {
+  background: radial-gradient(76% 84% at 50% 46%, transparent 50%, rgb(0 8 12 / 0.75));
+  opacity: calc(1 - var(--light) * 0.5);
+}
+
+.sea:focus-visible {
+  outline: 3px solid rgb(var(--glass));
+  outline-offset: -6px;
+}
+
+.sea-water {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sea-shaft {
+  position: absolute;
+  top: -12%;
+  left: 14%;
+  height: 118%;
+  aspect-ratio: 434 / 852;
+  background: url("/demos-art/letters/shaft-a.svg") center / 100% 100% no-repeat;
+  opacity: calc(0.75 + var(--light) * 0.25);
+  filter: brightness(1.6);
+  transform-origin: 70% 0;
+}
+
+.sea-shaft[data-shaft="b"] {
+  left: 42%;
+  aspect-ratio: 416 / 868;
+  background-image: url("/demos-art/letters/shaft-b.svg");
+  transform-origin: 60% 0;
+}
+
+.sea-shaft[data-shaft="c"] {
+  left: 64%;
+  aspect-ratio: 304 / 810;
+  background-image: url("/demos-art/letters/shaft-c.svg");
+  transform-origin: 25% 0;
+}
+
+.sea-bubble {
+  position: absolute;
+  bottom: calc(var(--bubble) * -1);
+  left: var(--across);
+  width: var(--bubble);
+  height: var(--bubble);
+  background: url("/demos-art/letters/bubble-dot.svg") center / contain no-repeat;
+  opacity: 0.5;
+}
+
+.sea-bubble[data-ring="true"] {
+  background-image: url("/demos-art/letters/bubble-ring-30.svg");
+  opacity: 1;
+}
+
+.sea-clues {
+  position: absolute;
+  top: 84px;
+  right: var(--page-inset);
+  left: var(--page-inset);
+  z-index: 1;
   text-align: center;
 }
 
-.pond-clues p {
+.sea-clues p {
   margin: 0;
 }
 
-.pond-meaning {
-  font-size: clamp(34px, 5cqw, 60px);
+.sea-meaning {
+  font-size: clamp(40px, 5.4cqw, 66px);
   font-weight: 600;
   line-height: 1.25;
+  text-shadow:
+    0 0 26px rgb(190 245 235 / 0.4),
+    0 4px 18px rgb(0 20 26 / 0.6);
 }
 
-.pond-sentence {
-  margin-top: 6px;
-  color: var(--ink-soft);
-  font-family: var(--serif);
-  font-size: clamp(23px, 2.6cqw, 32px);
-  line-height: 1.3;
+.sea-clues .sea-sentence {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 10px 22px;
+  border: 1px solid rgb(160 225 215 / 0.2);
+  border-radius: 14px;
+  background: rgb(3 16 20 / 0.5);
+  color: #cfe3df;
+  font-size: clamp(18px, 2cqw, 23px);
+  line-height: 1.4;
 }
 
-.pond-sentence span {
+.sea-sentence span {
   display: inline-block;
   min-width: 2.6em;
-  border-bottom: 2px solid var(--ink);
-  color: var(--blue);
-  font-style: italic;
-  line-height: 1.1;
+  border-bottom: 2px solid rgb(var(--glass) / 0.8);
+  color: #c8f7eb;
+  font-weight: 600;
+  line-height: 1.2;
+  text-shadow: 0 0 16px rgb(var(--glass) / 0.9);
 }
 
-.pond-slots i {
+/* The places, with the glow drawn outside of them. */
+.sea-slots i,
+.sea-slots i::before {
   position: absolute;
-  top: calc(var(--slots-y) + var(--size) / 2 + 8px);
-  left: calc(50% + var(--slot) * var(--gap) - var(--size) / 2);
-  width: var(--size);
-  height: 3px;
-  background: var(--rule-strong);
-  transition: background 0.2s;
+  width: var(--tile);
+  height: calc(var(--tile) * 1.3077);
+  background: url("/demos-art/letters/slot-empty.svg") center / 100% 100% no-repeat;
 }
 
-.pond-slots i[data-next="true"] {
-  background: var(--blue);
+.sea-slots i {
+  top: calc(var(--slots-y) - var(--tile) * 0.6538);
+  left: calc(50% + var(--slot) * var(--gap) - var(--tile) / 2);
 }
 
-.pond-water {
-  position: absolute;
-  inset: var(--water-y) 0 0;
-  background: linear-gradient(
-    color-mix(in srgb, var(--blue) 15%, transparent),
-    color-mix(in srgb, var(--blue) 3%, transparent)
-  );
+.sea-slots i::before {
+  top: 50%;
+  left: 50%;
+  width: calc(var(--tile) * 2.5385);
+  height: calc(var(--tile) * 2.8462);
+  background-image: url("/demos-art/letters/slot-next.svg");
+  content: "";
+  opacity: 0;
+  transition: opacity 0.3s;
+  translate: -50% -50%;
 }
 
-.pond-water svg {
-  position: absolute;
-  top: -12px;
-  left: 0;
-  width: 200%;
-  height: 24px;
+.sea-slots i[data-state="next"]::before,
+.sea-slots i[data-state="right"]::before {
+  opacity: 1;
 }
 
-.pond-water path {
-  fill: none;
-  stroke: var(--blue);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
+.sea-slots i[data-state="filled"]::before {
+  opacity: 0.4;
 }
 
-.pond-drop {
+.sea-slots i[data-state="right"]::before {
+  background-image: url("/demos-art/letters/slot-right.svg");
+}
+
+.sea-drop {
   position: absolute;
   top: var(--wide-y);
   left: var(--wide-x);
+  z-index: 1;
   width: var(--size);
   height: var(--size);
   margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: calc(var(--size) * 0.6);
+  color: #f4fcfa;
+  font-family: var(--letters);
+  font-size: calc(var(--size) * 0.5);
+  font-weight: 600;
   line-height: 1;
   cursor: pointer;
   transition:
-    top 0.7s cubic-bezier(0.3, 1.35, 0.5, 1),
-    left 0.7s cubic-bezier(0.4, 0, 0.2, 1),
+    top 0.75s cubic-bezier(0.3, 1.25, 0.5, 1),
+    left 0.75s cubic-bezier(0.4, 0, 0.2, 1),
     opacity 0.5s;
 }
 
-.pond-drop span {
+.sea-drop:focus-visible {
+  outline: 3px solid #c8f7eb;
+  outline-offset: 4px;
+}
+
+.sea-drop span {
+  position: relative;
   display: grid;
   width: 100%;
   height: 100%;
-  padding-bottom: 0.14em;
-  border: 1.5px solid var(--ink);
-  border-radius: 50%;
-  background: var(--paper-light);
+  padding-bottom: 0.16em;
   place-items: center;
+  scale: var(--near);
+  text-shadow: 0 2px 6px rgb(0 20 26 / 0.6);
   transition:
-    background 0.35s,
-    border-color 0.35s,
-    color 0.35s,
-    scale 0.35s;
+    scale 0.45s,
+    opacity 0.45s;
 }
 
-.pond-drop:hover span {
-  border-color: var(--blue);
-  color: var(--blue);
+/* The orb, and the same orb lit from within. Both pictures have room for their glow. */
+.sea-drop span::before,
+.sea-drop span::after {
+  position: absolute;
+  inset: -34.1%;
+  z-index: -1;
+  background: url("/demos-art/letters/tile-orb.svg") center / contain no-repeat;
+  content: "";
+  transition: opacity 0.45s;
 }
 
-.pond-drop[data-lit="true"] span,
-.pond-drop[data-picked="true"] span {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: var(--paper-light);
+.sea-drop span::after {
+  inset: -61.4%;
+  background-image: url("/demos-art/letters/tile-orb-hint.svg");
+  opacity: 0;
 }
 
-.pond-drop[data-lit="true"] span {
-  scale: 1.12;
+.sea-drop[data-picked="false"]:hover span {
+  scale: 1.08;
 }
 
-.pond-drop[data-picked="true"] {
+/* A hint dims the letters of other words and lights the right ones. */
+.sea[data-hinted="true"] .sea-drop:not([data-lit="true"], [data-picked="true"]) span {
+  opacity: 0.42;
+}
+
+.sea-drop[data-lit="true"] span {
+  scale: 1.1;
+}
+
+.sea-drop[data-lit="true"] span::after {
+  opacity: 1;
+}
+
+.sea-drop[data-picked="true"] {
   top: var(--slots-y);
   left: calc(50% + var(--slot) * var(--gap));
-  z-index: 1;
+  z-index: 2;
   cursor: default;
 }
 
-.pond-drop[data-done="true"] span {
-  border-color: transparent;
-  background: transparent;
-  color: var(--blue);
+/* It arrives lit, and the orb melts away into its place. */
+.sea-drop[data-picked="true"] span {
+  scale: 1;
+}
+
+.sea-drop[data-picked="true"] span::before {
+  opacity: 0;
+  transition-delay: 0.35s;
+}
+
+.sea-drop[data-done="true"] {
+  text-shadow: none;
+}
+
+.sea-drop[data-done="true"] span {
+  color: #fff;
+  scale: 1.25;
+  text-shadow:
+    0 0 16px rgb(var(--glass)),
+    0 0 46px rgb(63 217 196 / 0.9);
+}
+
+.sea-wake {
+  position: absolute;
+  top: var(--wide-y);
+  left: var(--wide-x);
+  pointer-events: none;
+}
+
+.sea-wake i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: url("/demos-art/letters/bubble-ring-30.svg") center / contain no-repeat;
+  opacity: 0;
+}
+
+.sea-wake i:nth-child(2) {
+  left: -26px;
+  scale: 0.7;
+}
+
+.sea-wake i:nth-child(3) {
+  left: 20px;
   scale: 1.3;
 }
 
-.pond-status {
+.sea-wake i:nth-child(4) {
+  left: -10px;
+  scale: 0.5;
+}
+
+.sea-wake i:nth-child(5) {
+  left: 34px;
+  scale: 0.6;
+}
+
+.sea-burst {
+  position: absolute;
+  top: var(--slots-y);
+  left: 50%;
+  pointer-events: none;
+}
+
+.sea-burst b,
+.sea-burst i {
+  position: absolute;
+  opacity: 0;
+}
+
+.sea-burst b {
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  border: 2px solid #3fd9c4;
+  border-radius: 50%;
+  box-shadow:
+    0 0 40px rgb(63 217 196 / 0.5),
+    inset 0 0 40px rgb(63 217 196 / 0.3);
+}
+
+.sea-burst i {
+  width: 7px;
+  height: 7px;
+  margin: -3px;
+  border-radius: 50%;
+  background: #c8f7eb;
+  box-shadow: 0 0 14px 3px rgb(63 217 196 / 0.85);
+}
+
+.sea-status {
   align-self: center;
   color: var(--ink-soft);
   font-size: 17px;
 }
 
-.pond-art .art-foot {
-  margin-top: 24px;
-}
+@media (max-width: 860px) {
+  .sea {
+    --size: 60px;
+    --tile: 46px;
+    --gap: 55px;
+    --slots-y: 248px;
+    height: 720px;
+  }
 
-@container (max-width: 760px) {
-  .pond-drop {
+  .sea-clues {
+    top: 48px;
+  }
+
+  .sea-drop,
+  .sea-wake {
     top: var(--slim-y);
     left: var(--slim-x);
   }
-}
 
-@media (max-width: 860px) {
-  .pond {
-    --size: 52px;
-    --gap: 56px;
-    --slots-y: 182px;
-    --water-y: 42%;
-    height: 600px;
+  .sea-shaft {
+    left: -38%;
   }
 
-  .ink-stage {
-    height: 470px;
+  .sea-shaft[data-shaft="b"] {
+    left: 8%;
   }
 
-  .ink-sheet {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr auto auto;
-  }
-}
-
-@media (max-width: 560px) {
-  .ink-ledger {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .ink-ledger li {
-    font-size: 27px;
-  }
-
-  .ink-tally {
-    gap: 3px;
-  }
-
-  .ink-tally i {
-    width: 10px;
+  .sea-shaft[data-shaft="c"] {
+    left: 52%;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ink-sheet[data-leaving="false"] {
-    animation: sheet-in 0.2s ease-out both;
+  .drill-card[data-leaving="false"] {
+    animation: card-in 0.26s cubic-bezier(0.2, 0.8, 0.3, 1) both;
   }
 
-  .ink-sheet[data-leaving="true"] {
+  .drill-card[data-leaving="true"] {
     z-index: 1;
-    animation: sheet-out 0.38s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+    animation: card-sink 0.55s cubic-bezier(0.5, 0, 0.75, 0.6) both;
     pointer-events: none;
   }
 
-  .ink-wave i {
+  .drill-echoes span {
+    animation: echo-in 0.7s 0.42s ease-out backwards;
+  }
+
+  .drill-echoes i {
+    animation: echo-drift 7s ease-in-out infinite alternate;
+  }
+
+  .drill-wave i {
     animation: wave 0.5s ease-in-out 2 alternate;
   }
 
-  .ink-slip {
+  .drill-end {
+    animation: clue-in 0.8s ease-out both;
+  }
+
+  .drill-slip {
     animation: slip 0.35s ease-out;
   }
 
-  .pond-drop {
+  .sea-shaft {
+    animation: shaft-sway 13s ease-in-out infinite alternate;
+  }
+
+  .sea-shaft[data-shaft="b"] {
+    animation-duration: 17s;
+    animation-direction: alternate-reverse;
+  }
+
+  .sea-bubble {
+    animation: bubble-climb var(--climb) var(--start) linear infinite;
+  }
+
+  .sea-drop {
     animation: drop-rise 1s var(--late) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
   }
 
-  .pond-drop[data-picked="false"] span {
+  .sea-drop[data-picked="false"] span {
     animation: drop-bob 4.2s var(--bob) ease-in-out infinite alternate;
   }
 
-  .pond-drop span[data-refused="true"] {
+  .sea-drop span[data-refused="true"] {
     animation: drop-refuse 0.4s ease-out;
   }
 
-  .pond-clues {
+  /* The finished word goes up to the light. */
+  .sea-drop[data-done="true"] span {
+    animation: word-rise 2.4s ease-in both;
+  }
+
+  .sea-clues {
     animation: clue-in 0.6s ease-out both;
   }
 
-  .pond-water svg {
-    animation: water-drift 14s linear infinite;
+  .sea-wake i {
+    animation: wake 1.5s ease-out both;
+  }
+
+  .sea-wake i:nth-child(even) {
+    animation-delay: 0.14s;
+  }
+
+  .sea-burst b {
+    animation: burst-ring 1.1s 0.3s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+  }
+
+  .sea-burst b:nth-child(2) {
+    animation-delay: 0.48s;
+  }
+
+  .sea-burst i {
+    animation: burst-spark 1.3s 0.3s cubic-bezier(0.1, 0.7, 0.3, 1) both;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ink-sheet[data-leaving="true"] {
+  .drill-card[data-leaving="true"],
+  .sea-bubble[data-ring="false"] {
     display: none;
   }
-}
 
-@keyframes sheet-in {
-  from {
-    transform: translate(6px, 8px);
+  .sea-bubble {
+    bottom: calc(var(--across) * 0.8);
   }
 }
 
-@keyframes sheet-out {
+@keyframes card-in {
+  from {
+    opacity: 0.6;
+    transform: translateY(-20px) scale(0.955);
+  }
+}
+
+/* A finished card sinks into the dark, to the place where its word stays. */
+@keyframes card-sink {
+  60% {
+    opacity: 0.8;
+  }
   to {
-    transform: translate(-115%, -12%) rotate(-9deg);
+    opacity: 0;
+    transform: translate(calc((var(--x) - 50) * 1cqw), calc((var(--y) - 45) * 1cqh)) scale(0.12);
+  }
+}
+
+@keyframes echo-in {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+  35% {
+    opacity: 1;
+    filter: brightness(2.4);
+  }
+}
+
+@keyframes echo-drift {
+  from {
+    transform: translate(-5px, 4px);
+  }
+  to {
+    transform: translate(6px, -5px);
+  }
+}
+
+@keyframes shaft-sway {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(3.5deg);
+  }
+}
+
+@keyframes bubble-climb {
+  50% {
+    transform: translate(14px, -50cqh);
+  }
+  to {
+    transform: translate(-8px, calc(-100cqh - 40px));
+  }
+}
+
+@keyframes word-rise {
+  0%,
+  72% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -150px;
+  }
+}
+
+@keyframes wake {
+  from {
+    opacity: 0.95;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-190px);
+  }
+}
+
+@keyframes burst-ring {
+  from {
+    opacity: 0.95;
+    scale: 0.15;
+  }
+  to {
+    opacity: 0;
+    scale: 1;
+  }
+}
+
+@keyframes burst-spark {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: var(--to-x) var(--to-y);
   }
 }
 
@@ -869,12 +1268,6 @@
   from {
     opacity: 0;
     transform: translateY(10px);
-  }
-}
-
-@keyframes water-drift {
-  to {
-    transform: translateX(-50%);
   }
 }
 

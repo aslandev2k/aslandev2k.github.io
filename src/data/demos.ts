@@ -5,7 +5,7 @@ export const demosPage = {
   title: 'Try the work.',
   intro:
     'Moving pictures of things I built: what each one does, and why it helps. They play by themselves. Type, drag or tap to take over.',
-  note: 'Drawn from scratch for this page. These are illustrations, not the screens or the code of the apps. The shop, its customers and the learner who plays on their own are made up.',
+  note: 'Made for this page. These are illustrations, not the screens or the code of the apps. The Speedrun English scenes use the art of its own games. The shop, its customers and the learner who plays on their own are made up.',
 }
 
 export const demoIds = ['board', 'persona', 'drill', 'line', 'letters'] as const
@@ -78,7 +78,7 @@ export const demoApps: DemoApp[] = [
         lines: [
           'In the app, a learner covers the meaning, the letters, or both.',
           'Whatever is covered can be worked out from what still shows.',
-          'Here, every repeat prints the word a little darker. That is the memory forming.',
+          'Here, every repeat leaves the word shining brighter in the dark. That is the memory forming.',
         ],
       },
       {
@@ -102,6 +102,7 @@ export const demoApps: DemoApp[] = [
         lines: [
           'The meaning, a sentence with a gap and one place per letter leave little room for another word.',
           'The letters are already there. A hint lights up the right ones.',
+          'Every letter found lets more light into the water.',
         ],
       },
     ],
