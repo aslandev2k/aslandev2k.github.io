@@ -25,6 +25,9 @@
   --mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", monospace;
   --gutter: clamp(20px, 4vw, 56px);
   --rail: 720px;
+  /* Side padding of the header and of every full-width block, on both pages.
+     Past two rails wide, the content stays centered. */
+  --page-inset: calc(max(0px, 50% - var(--rail)) + var(--gutter));
   --top-height: 64px;
 }
 
@@ -131,6 +134,18 @@ a {
   }
 }
 
+/* Going between the two pages fades the content while the header stays put. */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  .top {
+    view-transition-name: top-bar;
+  }
+}
+
 /* ---------- Top bar ---------- */
 
 .top {
@@ -142,7 +157,7 @@ a {
   justify-content: space-between;
   gap: 24px;
   height: var(--top-height);
-  padding-inline: var(--gutter);
+  padding-inline: var(--page-inset);
   background: linear-gradient(var(--paper) 78%, transparent);
 }
 
@@ -496,6 +511,12 @@ a {
   margin-top: 22px;
 }
 
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .links a,
 .role h3 a,
 .colophon a {
@@ -513,139 +534,149 @@ a {
   color: var(--blue);
 }
 
-/* ---------- Board demo ---------- */
+/* ---------- Links to the demos page ---------- */
 
-.board {
+.teasers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
   margin-top: 28px;
-  overflow: hidden;
+}
+
+.teasers a {
+  display: block;
+  height: 100%;
+  padding: 14px;
   border: 1px solid var(--ink);
   border-radius: 10px;
   background: var(--paper-light);
-}
-
-.board-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 12px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--rule);
   color: var(--ink-soft);
-  font-family: var(--mono);
-  font-size: 11.5px;
-}
-
-.board-count strong {
-  color: var(--blue);
-  font-weight: 600;
-}
-
-.board-viewport {
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-}
-
-.board-track {
-  position: relative;
-  height: 212px;
-}
-
-.board-column {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: grid;
-  grid-auto-rows: 44px;
-  gap: 6px;
-  padding: 8px 4px;
-}
-
-.board-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 4px 8px;
-  border: 1px solid var(--rule);
-  border-left: 3px solid var(--ink-faint);
-  border-radius: 6px;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 11px;
-  line-height: 1.35;
-  text-align: left;
-  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
   transition:
-    border-color 0.2s,
-    opacity 0.2s;
+    transform 0.25s,
+    box-shadow 0.25s;
 }
 
-.board-card:hover {
-  border-color: var(--ink);
+.teasers a:hover {
+  box-shadow: 5px 5px 0 var(--blue);
+  transform: translate(-3px, -3px);
 }
 
-.board-card small {
-  color: var(--ink-faint);
-  font-size: 10px;
-}
-
-.board-card[data-status="doing"] {
-  border-left-color: var(--blue);
-}
-
-.board-card[data-status="review"] {
-  border-left-color: var(--gold);
-}
-
-.board-card[data-status="done"] {
-  border-left-color: var(--ink);
-}
-
-.board-card[data-saving="true"] {
-  border-style: dashed;
-  opacity: 0.7;
-}
-
-.board-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 10px 14px;
-  border-top: 1px solid var(--rule);
-  color: var(--ink-soft);
-  font-family: var(--mono);
-  font-size: 11.5px;
-}
-
-.board-slider {
-  flex: 1;
-  min-width: 120px;
-  accent-color: var(--blue);
-}
-
-.board-fail {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-
-.board-fail input {
-  accent-color: var(--red);
-}
-
-.board-message {
-  flex-basis: 100%;
-  min-height: 1.5em;
+.teasers strong {
+  display: block;
   color: var(--ink);
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
 }
 
-.board-note {
-  padding: 0 14px 12px;
-  color: var(--ink-faint);
-  font-size: 12px;
+.teasers strong span {
+  color: var(--blue);
+}
+
+.teaser-picture {
+  display: grid;
+  height: 108px;
+  margin-bottom: 12px;
+  place-items: center;
+}
+
+.teaser-board {
+  display: grid;
+  grid-template-columns: repeat(8, 24px);
+  gap: 5px;
+  transform: rotate(-5deg) skewX(-14deg);
+}
+
+.teaser-board i {
+  height: 15px;
+  border: 1px solid var(--ink-faint);
+  border-radius: 3px;
+}
+
+.teaser-board i:nth-child(8n + 3),
+.teaser-board i:nth-child(8n + 4) {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.teaser-persona {
+  display: grid;
+  grid-template-columns: repeat(3, 30px);
+  grid-template-rows: repeat(3, 24px);
+  gap: 5px;
+}
+
+.teaser-persona i {
+  border-radius: 4px;
+  background: var(--rule);
+}
+
+.teaser-persona [data-piece="face"] {
+  grid-row: span 2;
+  border-radius: 15px 15px 4px 4px;
+  background: var(--blue);
+}
+
+.teaser-persona [data-piece="line"] {
+  grid-column: span 2;
+  background: var(--ink);
+}
+
+.teaser-persona i:last-child {
+  grid-column: 1 / -1;
+  background: var(--gold);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .teaser-board i {
+    border-color: var(--ink-faint);
+    background: none;
+    animation: teaser-light 3.4s ease-in-out infinite;
+  }
+
+  .teaser-board i:nth-child(n) {
+    border-color: var(--ink-faint);
+    background: none;
+  }
+
+  .teaser-persona i {
+    animation: teaser-land 4.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) infinite both;
+  }
+}
+
+@keyframes teaser-light {
+  0%,
+  34%,
+  100% {
+    border-color: var(--ink-faint);
+    background: transparent;
+    transform: none;
+  }
+  10%,
+  22% {
+    border-color: var(--blue);
+    background: var(--blue);
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes teaser-land {
+  0% {
+    opacity: 0;
+    transform: translate(-46px, 22px) rotate(-18deg);
+  }
+  14%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 /* ---------- Experience ---------- */
@@ -878,10 +909,6 @@ a {
 /* ---------- Wide screens: text rail on the left, stage on the right ---------- */
 
 @media (min-width: 960px) {
-  .top {
-    padding-left: calc(max(0px, 50% - var(--rail)) + var(--gutter));
-  }
-
   .top-links {
     display: flex;
   }

@@ -1,16 +1,22 @@
-import { profile, sections } from '../data/content.ts'
+import { type NavLink, profile } from '../data/content.ts'
 
-export function TopBar() {
+type TopBarProps = { home: string; links: NavLink[] }
+
+export function TopBar({ home, links }: TopBarProps) {
   return (
     <header className="top">
-      <a className="brand" href="#top" aria-label="Back to top">
+      <a
+        className="brand"
+        href={home}
+        aria-label={home === '/' ? 'Back to portfolio' : 'Back to top'}
+      >
         ntd<span>.</span>
       </a>
       <nav aria-label="Sections">
         <ul className="top-links">
-          {sections.map((section) => (
-            <li key={section.id}>
-              <a href={`#${section.id}`}>{section.label}</a>
+          {links.map((link) => (
+            <li key={link.href}>
+              <a href={link.href}>{link.label}</a>
             </li>
           ))}
         </ul>

@@ -1,6 +1,11 @@
 // Single source of truth for every word and number on the page.
 
-export type ExternalLink = { label: string; href: string }
+// `logo` is a file in public/logos, sized for the line of text it sits on.
+export type ExternalLink = {
+  label: string
+  href: string
+  logo?: { src: string; width: number; height: number }
+}
 
 // Each figure is one arrangement of the same dots. The order here is the
 // order they appear in on the page, and it numbers the captions.
@@ -59,7 +64,7 @@ export const profile = {
   location: 'Ho Chi Minh City, Vietnam',
   status: 'Open to full-stack and frontend roles',
   positioning:
-    'Full-stack engineer with 4+ years on B2B web products in ReactJS, NodeJS and TypeScript. Took over Product Go, a Jira add-on installed by more than 1,900 organizations, and owned its frontend and backend. Then wrote the sign-in and billing platform behind two SaaS products, alone.',
+    'Full-stack engineer with 4+ years on B2B web products in ReactJS, NodeJS and TypeScript. Took over Product Go, a Jira add-on installed by more than 1,900 organizations, on both the frontend and the backend. Then owned the sign-in and billing side of the platform behind two SaaS products.',
   dotNote: `${productGoInstalls} dots. One for every organization that has Product Go installed. Scroll, and the same dots draw the rest of the story.`,
   facts: [
     `Product Go: rated ${marketplace.productGo.rating} out of 5 in ${marketplace.productGo.reviews} public reviews`,
@@ -72,13 +77,16 @@ export const profile = {
   repository: 'https://github.com/aslandev2k/aslandev2k.github.io',
 } as const
 
-export const sections = [
-  { id: 'product-go', label: 'Work' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'awards', label: 'Awards' },
-  { id: 'contact', label: 'Contact' },
-] as const
+export type NavLink = { href: string; label: string }
+
+export const homeLinks: NavLink[] = [
+  { href: '#product-go', label: 'Work' },
+  { href: '/demos/', label: 'Demos' },
+  { href: '#experience', label: 'Experience' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#awards', label: 'Awards' },
+  { href: '#contact', label: 'Contact' },
+]
 
 export const figureCaptions: Record<FigureKey, string> = {
   globe: `${productGoInstalls} organizations, counted on the Atlassian Marketplace on ${marketplace.checkedOn}.`,
@@ -96,7 +104,8 @@ export const figureCaptions: Record<FigureKey, string> = {
   envelope: 'One email away.',
 }
 
-export type ProjectDemo = 'board'
+// A picture on the demos page that shows one idea from a project.
+export type ProjectDemo = { id: 'board' | 'persona'; title: string; text: string }
 
 export type Project = {
   slug: string
@@ -109,7 +118,7 @@ export type Project = {
   lines: string[]
   stack: string[]
   links: ExternalLink[]
-  demo?: ProjectDemo
+  demos?: ProjectDemo[]
 }
 
 export const projects: Project[] = [
@@ -127,12 +136,23 @@ export const projects: Project[] = [
       'Shipped new features and fixed the bugs that testers and customers reported.',
       'Cut the time to open a large board from up to a minute to a few seconds, by reworking how the app loads Jira data.',
       'Kept boards of 500 to 1,000 cards smooth to scroll and drag, by rendering only the cards on screen.',
-      'Made a card move show instantly: the screen updates first, the save follows, and a failed save rolls the card back.',
+      'Built the drag-and-drop page and the color themes of the persona editor, where a team describes one kind of customer before writing stories for them.',
       'Built the screens where AI breaks a large goal into smaller tasks, without leaving the board.',
     ],
     stack: ['ReactJS', 'Redux', 'NodeJS', 'ExpressJS', 'PostgreSQL', 'Jira REST API'],
     links: [{ label: 'Atlassian Marketplace', href: marketplace.productGo.href }],
-    demo: 'board',
+    demos: [
+      {
+        id: 'board',
+        title: 'The board',
+        text: '1,000 cards, and only the ones on screen are drawn.',
+      },
+      {
+        id: 'persona',
+        title: 'The persona',
+        text: 'Get to know a customer, then write the story.',
+      },
+    ],
   },
   {
     slug: 'account-platform',
@@ -144,16 +164,24 @@ export const projects: Project[] = [
       'The account platform behind TaskFord (work management) and AssetLoom (IT asset tracking). It decides who a customer is and what they pay for, from sign-in to teammates to the subscription.',
     stat: 'Both products run on it in production.',
     lines: [
-      'Wrote the whole sign-in and billing side alone: the ReactJS screens, the NodeJS service and the PostgreSQL database.',
+      'Owned the sign-in and billing side: the ReactJS screens, and the NodeJS service and PostgreSQL database behind them.',
       'Built subscriptions on Stripe: a customer chooses a plan, pays and changes it later. Four plans on TaskFord, seven on AssetLoom.',
-      'Built sign-up, password reset, Google and Microsoft sign-in, and two-factor codes.',
+      'Built sign-up, password reset, Google and Microsoft sign-in, and the two-factor code screen.',
       'Built team workspaces: an owner invites teammates and gives each a role (owner, admin, billing manager or member).',
       'Defined the API once, in a contract that the screens and the service both compile against, so the two cannot drift apart.',
     ],
     stack: ['ReactJS', 'NodeJS', 'PostgreSQL', 'Prisma', 'ts-rest', 'Zod', 'Stripe', 'Pub/Sub'],
     links: [
-      { label: 'TaskFord', href: 'https://taskford.com/' },
-      { label: 'AssetLoom', href: 'https://assetloom.com/' },
+      {
+        label: 'TaskFord',
+        href: 'https://taskford.com/',
+        logo: { src: '/logos/taskford.svg', width: 18, height: 24 },
+      },
+      {
+        label: 'AssetLoom',
+        href: 'https://assetloom.com/',
+        logo: { src: '/logos/assetloom.svg', width: 24, height: 24 },
+      },
     ],
   },
   {
@@ -286,7 +314,7 @@ export const experience: Role[] = [
     place: 'Ho Chi Minh City',
     lines: [
       'Took over Product Go, a Jira add-on installed by more than 1,900 organizations, and owned its frontend and backend.',
-      'Wrote the sign-in and billing platform behind two SaaS products in production, alone.',
+      'Owned the sign-in and billing side of the platform behind two SaaS products in production.',
       'Built the drawing and flowchart features of Mocky for Jira and Confluence.',
     ],
   },

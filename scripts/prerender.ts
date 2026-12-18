@@ -1,20 +1,26 @@
-// Injects the server-rendered app into dist/index.html so that crawlers,
-// link previews and visitors without JavaScript get the full page.
+// Injects the server-rendered pages into dist/ so that crawlers, link previews
+// and visitors without JavaScript get the full content.
 import { readFile, rm, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const root = resolve(import.meta.dirname, '..')
-const templatePath = resolve(root, 'dist/index.html')
 const ssrEntry = pathToFileURL(resolve(root, 'dist-ssr/entry-server.js')).href
-
-const { render } = (await import(ssrEntry)) as { render: () => string }
-const template = await readFile(templatePath, 'utf8')
 const marker = '<!--app-->'
 
-if (!template.includes(marker)) {
-  throw new Error(`Marker ${marker} not found in dist/index.html`)
+const { renderPages } = (await import(ssrEntry)) as { renderPages: () => Record<string, string> }
+
+for (const [file, html] of Object.entries(renderPages())) {
+  const path = resolve(root, 'dist', file)
+  const template = await readFile(path, 'utf8')
+  if (!template.includes(marker)) {
+    throw new Error(`Marker ${marker} not found in dist/${file}`)
+  }
+  // A function, so a "$" in the page is never read as a replacement pattern.
+  await writeFile(
+    path,
+    template.replace(marker, () => html),
+  )
 }
 
-await writeFile(templatePath, template.replace(marker, render()))
 await rm(resolve(root, 'dist-ssr'), { recursive: true, force: true })

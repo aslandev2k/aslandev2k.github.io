@@ -1,16 +1,10 @@
-import type { Project, ProjectDemo } from '../data/content.ts'
-import { BoardDemo } from './BoardDemo.tsx'
-
-const demos: Record<ProjectDemo, () => React.JSX.Element> = {
-  board: BoardDemo,
-}
+import type { Project } from '../data/content.ts'
+import { DemoTeasers } from './DemoTeasers.tsx'
 
 type ChapterProps = { project: Project; index: number }
 
 // One project: the text on the rail, while the stage draws its figure.
 export function Chapter({ project, index }: ChapterProps) {
-  const Demo = project.demo ? demos[project.demo] : null
-
   return (
     <section className="chapter" id={project.slug} data-figure={project.figure}>
       <div className="panel">
@@ -27,7 +21,7 @@ export function Chapter({ project, index }: ChapterProps) {
             <li key={line}>{line}</li>
           ))}
         </ul>
-        {Demo ? <Demo /> : null}
+        {project.demos ? <DemoTeasers demos={project.demos} /> : null}
         <ul className="tags" aria-label="Technologies">
           {project.stack.map((tech) => (
             <li key={tech}>{tech}</li>
@@ -36,8 +30,11 @@ export function Chapter({ project, index }: ChapterProps) {
         <p className="links">
           {project.links.map((link) => (
             <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-              {link.label}
-              <span aria-hidden="true"> ↗</span>
+              {link.logo ? <img {...link.logo} alt="" /> : null}
+              <span>
+                {link.label}
+                <span aria-hidden="true"> ↗</span>
+              </span>
             </a>
           ))}
         </p>

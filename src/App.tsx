@@ -7,7 +7,7 @@ import { Hero } from './components/Hero.tsx'
 import { Skills } from './components/Skills.tsx'
 import { Stage } from './components/Stage.tsx'
 import { TopBar } from './components/TopBar.tsx'
-import { profile, projects } from './data/content.ts'
+import { homeLinks, profile, projects } from './data/content.ts'
 import { useActiveFigure } from './hooks/useActiveFigure.ts'
 
 const TOAST_DURATION_MS = 2000
@@ -32,7 +32,7 @@ export function App() {
         Skip to work
       </a>
       <div className="progress" aria-hidden="true" />
-      <TopBar />
+      <TopBar home="#top" links={homeLinks} />
       <Stage figure={figure} />
       <main className="rail">
         <Hero />
