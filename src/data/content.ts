@@ -219,12 +219,7 @@ export const projects: Project[] = [
       'Delivered, handed over to the provincial youth union, and live.',
     ],
     stack: ['ReactJS', 'TanStack', 'Tailwind CSS', 'ts-rest', 'Zod'],
-    links: [
-      {
-        label: 'Live site (Vietnamese)',
-        href: 'https://hethongkhenthuong.thanhdoandongnai.com/',
-      },
-    ],
+    links: [],
   },
   {
     slug: 'speedrun-english',

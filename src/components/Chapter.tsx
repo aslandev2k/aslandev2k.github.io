@@ -27,17 +27,19 @@ export function Chapter({ project, index }: ChapterProps) {
             <li key={tech}>{tech}</li>
           ))}
         </ul>
-        <p className="links">
-          {project.links.map((link) => (
-            <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
-              {link.logo ? <img {...link.logo} alt="" /> : null}
-              <span>
-                {link.label}
-                <span aria-hidden="true"> ↗</span>
-              </span>
-            </a>
-          ))}
-        </p>
+        {project.links.length > 0 ? (
+          <p className="links">
+            {project.links.map((link) => (
+              <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
+                {link.logo ? <img {...link.logo} alt="" /> : null}
+                <span>
+                  {link.label}
+                  <span aria-hidden="true"> ↗</span>
+                </span>
+              </a>
+            ))}
+          </p>
+        ) : null}
       </div>
     </section>
   )
