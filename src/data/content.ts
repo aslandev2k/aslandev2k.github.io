@@ -171,7 +171,20 @@ export const projects: Project[] = [
       'Built team workspaces: an owner invites teammates and gives each a role (owner, admin, billing manager or member).',
       'Defined the API once, in a contract that the screens and the service both compile against, so the two cannot drift apart.',
     ],
-    stack: ['ReactJS', 'NodeJS', 'PostgreSQL', 'Prisma', 'ts-rest', 'Zod', 'Stripe', 'Pub/Sub'],
+    stack: [
+      'ReactJS',
+      'NodeJS',
+      'PostgreSQL',
+      'Prisma',
+      'ts-rest',
+      'Zod',
+      'JWT',
+      'SSO',
+      'TOTP',
+      'Stripe',
+      'Webhooks',
+      'Pub/Sub',
+    ],
     links: [
       {
         label: 'TaskFord',
