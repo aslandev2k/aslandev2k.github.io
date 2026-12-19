@@ -131,24 +131,27 @@ describe('the wireframe of Mocky', () => {
   })
 
   it('draws the flow one step at a time, until the canvas is used up', () => {
-    const counts = Array.from({ length: 17 }, (_, step) => labelsAt(step * 0.4).length)
+    const counts = Array.from({ length: 17 }, (_, step) => labelsAt(step * 0.3).length)
     counts.slice(1).forEach((count, index) => {
       expect(count - counts[index]).toBeGreaterThanOrEqual(0)
       // A step brings its own name, and at a fork also its yes or no.
       expect(count - counts[index]).toBeLessThanOrEqual(2)
     })
-    expect(labelsAt(1.7)).toEqual(['visitor'])
-    expect(labelsAt(6.7)).toHaveLength(10)
-    expect(onCanvas(6.7)).toBe(0)
+    expect(labelsAt(4.9)).toHaveLength(10)
+    expect(onCanvas(4.9)).toBe(0)
+  })
+
+  it('has its first step up within a second, so nobody waits at an empty canvas', () => {
+    expect(labelsAt(0.8)).toEqual(['visitor'])
   })
 
   it('then fills the phone with one part after another', () => {
-    const filled = [8.3, 9.7, 10.5, 11.4, 12.1, 12.8, 13.6].map(onPhone)
+    const filled = [6.5, 7.9, 8.7, 9.6, 10.3, 11, 11.8].map(onPhone)
     expect(filled[0]).toBe(0)
     filled.slice(1).forEach((dots, index) => {
       expect(dots).toBeGreaterThan(filled[index])
     })
-    expect(labelsAt(13.4)).toEqual(['log in'])
+    expect(labelsAt(11.6)).toEqual(['log in'])
   })
 
   it('shows the flow and the finished screen together when motion is reduced', () => {

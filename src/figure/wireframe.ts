@@ -476,9 +476,8 @@ const pointer = path(pointerShape, { tone: TONE.red, alpha: 1, size: 1.6 })
 
 // Plays the whole loop faster or slower, without changing its rhythm.
 const SPEED = 1.2
-const FIRST_STEP = 0.9
-const SLOW_STEP = 0.82
-const FAST_STEP = 0.5
+const SLOW_STEP = 0.62
+const FAST_STEP = 0.46
 const FLY = 0.55
 const ARROW = 0.32
 const SCATTER = 0.16
@@ -486,7 +485,9 @@ const MOVE = 1.1
 const MOVE_SPREAD = 0.35
 
 const stepAt: number[] = []
-let clock = FIRST_STEP
+// No arrow leads to the first step, so its dots set off at once: nobody who
+// scrolls here should wait in front of an empty canvas.
+let clock = -ARROW
 nodes.forEach((_, index) => {
   stepAt.push(clock)
   clock += between(SLOW_STEP, FAST_STEP, index / (nodes.length - 1))
