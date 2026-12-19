@@ -29,6 +29,8 @@ row of medals.
 | -------------------------- | --------------------------------------------------- |
 | `src/data/content.ts`      | Every word and number on the page                   |
 | `src/figure/formations.ts` | Where each dot sits in each figure, as plain math   |
+| `src/figure/run.ts`        | The Speedrun English figure: one run of the game    |
+| `src/figure/glyphs.ts`     | The game's own letters, filled with dots            |
 | `src/figure/engine.ts`     | The canvas loop that moves the dots between figures |
 | `src/components/`          | The text rail: hero, chapters, experience, skills   |
 

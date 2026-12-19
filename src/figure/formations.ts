@@ -2,39 +2,24 @@
 // A formation answers one question: where is dot `index` at `time`?
 // Coordinates are stage units: x and y run from -1 to 1, y grows downward.
 import { type AwardRank, awards, type FigureKey, skillGroups } from '../data/content.ts'
+import {
+  createRandom,
+  type DotOut,
+  type Formation,
+  type Label,
+  smooth,
+  TAU,
+  TONE,
+  type Tone,
+} from './dots.ts'
+import { createRun } from './run.ts'
 
-export const TONE = { ink: 0, blue: 1, red: 2, gold: 3 } as const
-export type Tone = (typeof TONE)[keyof typeof TONE]
-
-export type DotOut = { x: number; y: number; size: number; alpha: number; tone: Tone }
-export type Label = { x: number; y: number; text: string }
-export type Formation = {
-  place: (index: number, time: number, out: DotOut) => void
-  labels: Label[]
-}
-
-const TAU = Math.PI * 2
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 // Constants of the R2 low-discrepancy sequence: an even, grid-free fill.
 const R2_X = 0.7548776662466927
 const R2_Y = 0.5698402909980532
 const LINE_WEIGHT = 42
 const AREA_WEIGHT = 950
-
-function smooth(value: number): number {
-  const clamped = Math.min(1, Math.max(0, value))
-  return clamped * clamped * (3 - 2 * clamped)
-}
-
-function createRandom(seed: number): () => number {
-  let state = seed >>> 0
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state)
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Plot: declare shapes with relative weights, then spend exactly `count` dots.
@@ -626,96 +611,6 @@ function createTiers(count: number): Formation {
 }
 
 // ---------------------------------------------------------------------------
-// Letters: a grid of sixteen tiles, lit one by one until they spell a word.
-// ---------------------------------------------------------------------------
-
-// A 5 by 7 bitmap for each letter on the grid, top row first.
-const GLYPHS: Record<string, string[]> = {
-  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
-  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
-  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
-  F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
-  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
-  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
-  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
-  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
-  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
-  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
-  Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
-}
-
-function createLetters(count: number): Formation {
-  // The top two rows spell SPEEDRUN and light up. The bottom two say how to play.
-  const rows = ['SPEE', 'DRUN', 'TYPE', 'FAST']
-  const wordLength = 8
-  const pitch = 0.4
-  const tile = 0.34
-  const left = -(3 * pitch + tile) / 2
-  const top = -0.85
-  const pixelPitch = 0.032
-  const pixelSize = 0.026
-  const glyphGroup = 100
-  const barGroup = 300
-  const barY = top + 3 * pitch + tile + 0.17
-  const stepSeconds = 0.35
-  const cycleSeconds = 6
-
-  const plot = createPlot()
-  rows.forEach((letters, row) => {
-    for (let column = 0; column < letters.length; column++) {
-      const tileIndex = row * letters.length + column
-      const inWord = tileIndex < wordLength
-      const x = left + column * pitch
-      const y = top + row * pitch
-      plot.box(x, y, tile, tile, { alpha: inWord ? 0.5 : 0.25, size: 1, group: tileIndex }, 0.3)
-      const glyph = GLYPHS[letters[column]]
-      const glyphLeft = x + (tile - 5 * pixelPitch) / 2
-      const glyphTop = y + (tile - 7 * pixelPitch) / 2
-      glyph.forEach((bits, bitRow) => {
-        for (let bit = 0; bit < bits.length; bit++) {
-          if (bits[bit] !== '#') continue
-          plot.grid(
-            glyphLeft + bit * pixelPitch,
-            glyphTop + bitRow * pixelPitch,
-            pixelSize,
-            pixelSize,
-            { alpha: inWord ? 0.9 : 0.3, group: glyphGroup + tileIndex },
-            4,
-          )
-        }
-      })
-    }
-  })
-  plot.line(left, barY, -left, barY, { alpha: 0.2, size: 1.1, group: barGroup }, 1.5)
-  const points = plot.build(count)
-
-  return fromPoints(points, (index, time, out) => {
-    const group = points.group[index]
-    if (group < 0) return
-    const phase = time % cycleSeconds
-    // The first letter lights at once, so the word is never all dark.
-    const lit = Math.min(wordLength, Math.floor(phase / stepSeconds) + 1)
-    if (group === barGroup) {
-      if (points.q[index] <= lit / wordLength) {
-        out.tone = TONE.blue
-        out.alpha = 1
-        out.size = 1.35
-      }
-      return
-    }
-    const isGlyph = group >= glyphGroup
-    // Tiles are numbered row by row, so a word tile's number is its step.
-    const step = isGlyph ? group - glyphGroup : group
-    if (step >= lit) return
-    out.tone = TONE.blue
-    out.alpha = 1
-    out.size = isGlyph ? 1.3 : 1.35
-    // The newest tile rises a little, then settles.
-    if (step === lit - 1) out.y -= 0.025 * Math.max(0, 1 - (phase - step * stepSeconds) / 0.4)
-  })
-}
-
-// ---------------------------------------------------------------------------
 // 07 Wireframe: a screen and a flowchart, drawn stroke by stroke.
 // ---------------------------------------------------------------------------
 
@@ -930,7 +825,7 @@ const creators: Record<FigureKey, (count: number) => Formation> = {
   koi: createKoi,
   schedule: createSchedule,
   tiers: createTiers,
-  letters: createLetters,
+  run: createRun,
   wireframe: createWireframe,
   page: createPage,
   spiral: createSpiral,

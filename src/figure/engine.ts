@@ -1,14 +1,14 @@
 // Draws the dots. Each one chases the position its formation gives it, so
 // switching formation makes the whole field flow from one figure to the next.
 import type { FigureKey } from '../data/content.ts'
-import { createFormation, type DotOut, type Formation, TONE } from './formations.ts'
+import { type DotOut, type Formation, TAU, TONE } from './dots.ts'
+import { createFormation } from './formations.ts'
 
 export type DotEngine = {
   setFigure: (key: FigureKey) => void
   stop: () => void
 }
 
-const TAU = Math.PI * 2
 const MAX_PIXEL_RATIO = 2
 // Share of the stage's shorter side that a figure may fill.
 const STAGE_FILL = 0.86
