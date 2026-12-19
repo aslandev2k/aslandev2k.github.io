@@ -2,6 +2,7 @@
 // A formation answers one question: where is dot `index` at `time`?
 // Coordinates are stage units: x and y run from -1 to 1, y grows downward.
 import { type AwardRank, awards, type FigureKey, skillGroups } from '../data/content.ts'
+import { createBoard } from './board.ts'
 import {
   createRandom,
   type DotOut,
@@ -237,51 +238,6 @@ function createGlobe(count: number): Formation {
       out.tone = TONE.ink
     },
   }
-}
-
-// ---------------------------------------------------------------------------
-// 02 Board: a story map, with a frame that marks what is on screen.
-// ---------------------------------------------------------------------------
-
-function createBoard(count: number): Formation {
-  const columnHeights = [9, 7, 10, 8, 9, 6]
-  const pitchX = 0.31
-  const pitchY = 0.155
-  const cardWidth = 0.24
-  const cardHeight = 0.1
-  const top = -0.9
-  const frameHeight = 0.64
-  const frameGroup = 1
-  const firstCardGroup = 10
-
-  const plot = createPlot()
-  const cardCenters: number[] = []
-  columnHeights.forEach((storyCount, column) => {
-    const left = (column - (columnHeights.length - 1) / 2) * pitchX - cardWidth / 2
-    plot.grid(left, top, cardWidth, cardHeight, { tone: TONE.blue, alpha: 0.95, size: 1.25 })
-    for (let row = 1; row <= storyCount; row++) {
-      const y = top + row * pitchY + 0.03
-      plot.grid(left, y, cardWidth, cardHeight, { group: firstCardGroup + cardCenters.length })
-      cardCenters.push(y + cardHeight / 2)
-    }
-  })
-  const frameStyle: Style = { tone: TONE.red, alpha: 1, size: 1.2, group: frameGroup }
-  plot.box(-0.96, -frameHeight / 2, 1.92, frameHeight, frameStyle, 0.55)
-  const points = plot.build(count)
-
-  return fromPoints(points, (index, time, out) => {
-    const group = points.group[index]
-    if (group === NO_GROUP) return
-    const frameCenter = 0.1 + 0.4 * Math.sin(time * 0.45)
-    if (group === frameGroup) {
-      out.y += frameCenter
-      return
-    }
-    const onScreen =
-      Math.abs(cardCenters[group - firstCardGroup] - frameCenter) < frameHeight / 2 - 0.03
-    out.alpha = onScreen ? 0.95 : 0.2
-    out.size = onScreen ? 1.3 : 1
-  })
 }
 
 // ---------------------------------------------------------------------------

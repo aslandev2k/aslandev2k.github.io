@@ -5,10 +5,19 @@ export const TONE = { ink: 0, blue: 1, red: 2, gold: 3 } as const
 export type Tone = (typeof TONE)[keyof typeof TONE]
 
 export type DotOut = { x: number; y: number; size: number; alpha: number; tone: Tone }
-export type Label = { x: number; y: number; text: string }
+export type Label = {
+  x: number
+  y: number
+  text: string
+  // For a label that moves, or that is not on stage all the time.
+  xAt?: (time: number) => number
+  alphaAt?: (time: number) => number
+}
 export type Formation = {
   place: (index: number, time: number, out: DotOut) => void
   labels: Label[]
+  // Tells a story in order, so its time counts from when it takes the stage.
+  startsOver?: boolean
 }
 
 export const TAU = Math.PI * 2

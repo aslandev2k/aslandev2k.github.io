@@ -122,7 +122,7 @@ export function startDotEngine(
     // Normalize easing to 60 frames a second, so fast displays do not rush.
     const frames = clamp((seconds - previousSeconds) * 60, 0.25, 3)
     previousSeconds = seconds
-    const time = reducedMotion ? 0 : seconds - startedAt
+    const time = reducedMotion ? 0 : seconds - (formation.startsOver ? switchedAt : startedAt)
 
     const centerX = width / 2
     const centerY = height / 2
@@ -178,13 +178,14 @@ export function startDotEngine(
       const visible = reducedMotion
         ? 1
         : clamp((seconds - switchedAt - LABEL_DELAY_SECONDS) / LABEL_FADE_SECONDS, 0, 1)
-      context.globalAlpha = visible
       context.fillStyle = labelColor
       context.font = labelFont
       context.textAlign = 'center'
       context.textBaseline = 'middle'
       for (const label of formation.labels) {
-        context.fillText(label.text, centerX + label.x * radius, centerY + label.y * radius)
+        const labelX = label.xAt?.(time) ?? label.x
+        context.globalAlpha = visible * (label.alphaAt?.(time) ?? 1)
+        context.fillText(label.text, centerX + labelX * radius, centerY + label.y * radius)
       }
     }
     context.globalAlpha = 1

@@ -92,7 +92,7 @@ export const homeLinks: NavLink[] = [
 export const figureCaptions: Record<FigureKey, string> = {
   globe: `${productGoInstalls} organizations, counted on the Atlassian Marketplace on ${marketplace.checkedOn}.`,
   board:
-    'The same dots as a story map. Only the cards inside the frame are drawn at full strength, the way the real board renders only what is on screen.',
+    'One plan in two views. On the story map a release is a row of cards. On the roadmap it is a date.',
   hub: 'TaskFord and AssetLoom hand sign-in and payment to the platform. The platform sends each new account and plan change back as an event.',
   schedule: 'A week of classes, one block per time slot.',
   tiers: 'One application, climbing from a local unit to the provincial council.',

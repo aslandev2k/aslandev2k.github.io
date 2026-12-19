@@ -22,13 +22,14 @@ and link previews see the full content.
 ### The portfolio
 
 The page is one set of dots, one for every organization that has Product Go installed. As you
-scroll, the same dots rearrange into a figure for each chapter: a globe, a story map, a koi, a
-row of medals.
+scroll, the same dots rearrange into a figure for each chapter: a globe, a story map that
+turns into a roadmap, a koi, a row of medals.
 
 | Path                       | What lives there                                    |
 | -------------------------- | --------------------------------------------------- |
 | `src/data/content.ts`      | Every word and number on the page                   |
 | `src/figure/formations.ts` | Where each dot sits in each figure, as plain math   |
+| `src/figure/board.ts`      | The Product Go figure: a story map into a roadmap   |
 | `src/figure/run.ts`        | The Speedrun English figure: one run of the game    |
 | `src/figure/glyphs.ts`     | The game's own letters, filled with dots            |
 | `src/figure/engine.ts`     | The canvas loop that moves the dots between figures |

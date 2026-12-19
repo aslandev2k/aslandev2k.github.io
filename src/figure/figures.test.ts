@@ -27,6 +27,55 @@ describe('every figure', () => {
   })
 })
 
+describe('the board of Product Go', () => {
+  const board = createFormation('board', dotCount)
+  const labelsAt = (time: number) =>
+    board.labels.filter((label) => (label.alphaAt?.(time) ?? 1) > 0.5).map((label) => label.text)
+  // Dots that share a height to the eye: a roadmap is made of long level rows.
+  const widestRow = (dots: DotOut[], tone: number) => {
+    const xs = dots.filter((dot) => dot.tone === tone && dot.y < -0.7).map((dot) => dot.x)
+    return Math.max(...xs) - Math.min(...xs)
+  }
+
+  it('opens on the story map, which is also the still picture for reduced motion', () => {
+    expect(board.startsOver).toBe(true)
+    expect(labelsAt(0)).toEqual(['release 1', 'release 2'])
+    expect(widestRow(snapshot(board, 0), TONE.blue)).toBeLessThan(0.7)
+  })
+
+  it('drags one card from the first release into the second, and moves nothing else', () => {
+    const before = snapshot(board, 1.9)
+    const after = snapshot(board, 4.2)
+    const moved = after.filter((dot, index) => Math.abs(dot.y - before[index].y) > 0.001)
+    expect(moved.length).toBeGreaterThan(dotCount * 0.03)
+    expect(moved.length).toBeLessThan(dotCount * 0.05)
+    expect(moved.every((dot) => dot.y > 0.275)).toBe(true)
+  })
+
+  it('becomes a roadmap, where work lights up as today reaches it', () => {
+    expect(labelsAt(8.5)).toEqual(['release 1', 'release 2', 'today'])
+    const strong = (time: number) =>
+      snapshot(board, time).filter((dot) => dot.tone !== TONE.ink && dot.alpha > 0.9).length
+    expect(widestRow(snapshot(board, 8.5), TONE.blue)).toBeGreaterThan(1.2)
+    expect(strong(6.3)).toBeLessThan(strong(8.5))
+    expect(strong(8.5)).toBeLessThan(strong(11.5))
+  })
+
+  it('never makes a visible dot jump, not even where the loop starts over', () => {
+    let before = snapshot(board, 0)
+    let longest = 0
+    for (let frame = 1; frame < 32 * 60; frame++) {
+      const after = snapshot(board, frame / 60)
+      after.forEach((dot, index) => {
+        const from = before[index]
+        longest = Math.max(longest, Math.hypot(dot.x - from.x, dot.y - from.y))
+      })
+      before = after
+    }
+    expect(longest).toBeLessThan(0.08)
+  })
+})
+
 describe('the run of Speedrun English', () => {
   const run = createFormation('run', dotCount)
   const wordAndCombo = (dots: DotOut[]) => dots.slice(0, Math.floor(dotCount * 0.4))
