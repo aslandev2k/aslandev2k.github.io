@@ -8,8 +8,8 @@ export type ExternalLink = {
   logo?: { src: string; width: number; height: number }
 }
 
-// Each figure is one arrangement of the same dots. The order here is the
-// order they appear in on the page, and it numbers the captions.
+// Each figure is one arrangement of the same dots, in the order they appear in
+// on the page.
 export const figureKeys = [
   'globe',
   'board',
@@ -88,23 +88,6 @@ export const homeLinks: NavLink[] = [
   { href: '#awards', label: 'Awards' },
   { href: '#contact', label: 'Contact' },
 ]
-
-export const figureCaptions: Record<FigureKey, string> = {
-  globe: `${productGoInstalls} organizations, counted on the Atlassian Marketplace on ${marketplace.checkedOn}.`,
-  board:
-    'One plan in two views. On the story map a release is a row of cards. On the roadmap it is a date.',
-  hub: 'TaskFord and AssetLoom hand sign-in and payment to the platform. The platform sends each new account and plan change back as an event.',
-  schedule: 'A week of classes, one block per time slot.',
-  tiers: 'One application, climbing from a local unit to the provincial council.',
-  run: 'One run. Every word typed adds to the combo, and the wind picks up. Gold is a new personal best.',
-  koi: 'The same dots, swimming.',
-  wireframe:
-    'First the flow, one step at a time. Then one of its steps becomes a screen, put together from ready-made parts.',
-  page: 'The same dots as a one-page resume.',
-  spiral: 'Eight arms, one for each group of skills.',
-  medals: 'Five results, from high school to ICPC.',
-  envelope: 'One email away.',
-}
 
 // A picture on the demos page that shows one idea from a project.
 export type ProjectDemo = { id: DemoId; title: string; text: string }
