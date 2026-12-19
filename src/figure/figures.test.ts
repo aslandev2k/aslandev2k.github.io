@@ -78,6 +78,85 @@ describe('the board of Product Go', () => {
   })
 })
 
+describe('the hub of the account platform', () => {
+  const hub = createFormation('hub', dotCount)
+  const spoken = (time: number) =>
+    hub.labels.filter((label) => label.alphaAt && label.alphaAt(time) > 0.5)
+  // The dots of TaskFord's messages in one color, out in the open between the circles.
+  const inFlight = (time: number, tone: number) =>
+    snapshot(hub, time).flatMap((dot, index) =>
+      dot.tone === tone && dot.size > 1.3 && dot.x < -0.1 && dot.y > -0.08 && dot.y < 0.27
+        ? [{ index, y: dot.y }]
+        : [],
+    )
+
+  it('shows a request and an answer crossing when motion is reduced', () => {
+    const still = hub.stillAt ?? 0
+    expect(spoken(still).map(({ text }) => text)).toEqual(['sign in', 'role given'])
+    expect(inFlight(still, TONE.ink).length).toBeGreaterThan(40)
+    expect(inFlight(still, TONE.blue).length).toBeGreaterThan(10)
+  })
+
+  it('carries a request up and the answer back down on the same dots', () => {
+    const asked = inFlight(1.95, TONE.ink)
+    const answered = inFlight(3.65, TONE.blue)
+    const sent = new Set(asked.map(({ index }) => index))
+    expect(answered.filter(({ index }) => sent.has(index)).length).toBeGreaterThan(40)
+    const afterAsk = snapshot(hub, 2)
+    expect(asked.every(({ index, y }) => afterAsk[index].y < y)).toBe(true)
+    const afterAnswer = snapshot(hub, 3.7)
+    expect(answered.every(({ index, y }) => afterAnswer[index].y > y)).toBe(true)
+  })
+
+  it('lights a product up only once its answer has arrived', () => {
+    const lit = (time: number) =>
+      snapshot(hub, time).filter(
+        (dot) => dot.tone === TONE.blue && Math.hypot(dot.x + 0.6, dot.y - 0.52) < 0.24,
+      ).length
+    expect(lit(1.9)).toBe(0)
+    expect(lit(3.2)).toBeGreaterThan(dotCount * 0.2)
+  })
+
+  it('opens with a sign-in on both sides', () => {
+    expect(spoken(2).map(({ text }) => text)).toContain('sign in')
+    expect(spoken(3).map(({ text }) => text)).toContain('Google sign-in')
+  })
+
+  it('has each product ask three times in 6.2 seconds, and say everything in the end', () => {
+    const texts = hub.labels.filter((label) => label.alphaAt).map(({ text }) => text)
+    const everything = new Set(texts)
+    expect(Math.max(...texts.map((text) => text.length))).toBeLessThan(15)
+    for (const align of ['left', 'right']) {
+      const heardFor = (seconds: number) => {
+        const heard: string[] = []
+        for (let time = 0; time < seconds; time += 0.05) {
+          const before = spoken(time - 0.05)
+          const fresh = spoken(time).filter((label) => !before.includes(label))
+          heard.push(...fresh.filter((label) => label.align === align).map(({ text }) => text))
+        }
+        return heard
+      }
+      // Three requests and three answers.
+      expect(heardFor(6.2)).toHaveLength(6)
+      expect(new Set(heardFor((6.2 / 3) * (texts.length / 4)))).toEqual(everything)
+    }
+  })
+
+  it('never makes a dot jump, not even where an exchange starts over', () => {
+    let before = snapshot(hub, 0)
+    let longest = 0
+    for (let frame = 1; frame < 20 * 60; frame++) {
+      const after = snapshot(hub, frame / 60)
+      after.forEach((dot, index) => {
+        const from = before[index]
+        longest = Math.max(longest, Math.hypot(dot.x - from.x, dot.y - from.y))
+      })
+      before = after
+    }
+    expect(longest).toBeLessThan(0.05)
+  })
+})
+
 describe('the run of Speedrun English', () => {
   const run = createFormation('run', dotCount)
   const wordAndCombo = (dots: DotOut[]) => dots.slice(0, Math.floor(dotCount * 0.4))

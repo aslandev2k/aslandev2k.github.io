@@ -13,6 +13,7 @@ import {
   TONE,
   type Tone,
 } from './dots.ts'
+import { createHub } from './hub.ts'
 import { createMedals } from './medals.ts'
 import { createRun } from './run.ts'
 import { createWireframe } from './wireframe.ts'
@@ -240,94 +241,6 @@ function createGlobe(count: number): Formation {
       out.tone = TONE.ink
     },
   }
-}
-
-// ---------------------------------------------------------------------------
-// 03 Hub: one account core, two products, events flowing both ways.
-// ---------------------------------------------------------------------------
-
-function createHub(count: number): Formation {
-  const core = { x: 0, y: -0.42 }
-  const products = [
-    { x: -0.58, y: 0.5, name: 'TaskFord' },
-    { x: 0.58, y: 0.5, name: 'AssetLoom' },
-  ]
-  const coreRingGroup = 1
-  const firstLaneGroup = 10
-  const lanes: { x1: number; y1: number; x2: number; y2: number }[] = []
-
-  const plot = createPlot()
-  plot.disc(core.x, core.y, 0.3, { alpha: 0.9 })
-  plot.ring(core.x, core.y, 0.37, { tone: TONE.blue, alpha: 1, size: 1.3, group: coreRingGroup }, 2)
-  for (const product of products) {
-    plot.ring(product.x, product.y, 0.26, { alpha: 0.95, size: 1.25 }, 1.6)
-    plot.disc(product.x, product.y, 0.2, { alpha: 0.4, size: 1 }, 0.7)
-
-    const length = Math.hypot(product.x - core.x, product.y - core.y)
-    const dirX = (product.x - core.x) / length
-    const dirY = (product.y - core.y) / length
-    const startX = core.x + dirX * 0.41
-    const startY = core.y + dirY * 0.41
-    const endX = product.x - dirX * 0.3
-    const endY = product.y - dirY * 0.3
-    const offsetX = -dirY * 0.035
-    const offsetY = dirX * 0.035
-
-    // Events pushed from the core down to the product.
-    lanes.push({
-      x1: startX + offsetX,
-      y1: startY + offsetY,
-      x2: endX + offsetX,
-      y2: endY + offsetY,
-    })
-    plot.line(
-      startX,
-      startY,
-      endX,
-      endY,
-      { tone: TONE.blue, size: 1.3, group: firstLaneGroup + lanes.length - 1 },
-      1.5,
-    )
-    // Sign-in and payment handed from the product up to the core.
-    lanes.push({
-      x1: endX - offsetX,
-      y1: endY - offsetY,
-      x2: startX - offsetX,
-      y2: startY - offsetY,
-    })
-    plot.line(
-      endX,
-      endY,
-      startX,
-      startY,
-      { size: 1.15, group: firstLaneGroup + lanes.length - 1 },
-      1.5,
-    )
-  }
-  const points = plot.build(count)
-
-  const labels: Label[] = [
-    { x: core.x, y: core.y - 0.5, text: 'sign-in + billing core' },
-    ...products.map((product) => ({ x: product.x, y: product.y + 0.38, text: product.name })),
-  ]
-
-  return fromPoints(
-    points,
-    (index, time, out) => {
-      const group = points.group[index]
-      if (group === coreRingGroup) {
-        out.size = 1.3 + 0.3 * Math.sin(time * 2 + points.q[index] * TAU * 3)
-        return
-      }
-      if (group < firstLaneGroup) return
-      const lane = lanes[group - firstLaneGroup]
-      const along = (points.q[index] + time * 0.11) % 1
-      out.x = lane.x1 + (lane.x2 - lane.x1) * along
-      out.y = lane.y1 + (lane.y2 - lane.y1) * along
-      out.alpha = 0.95 * Math.sin(Math.PI * along)
-    },
-    labels,
-  )
 }
 
 // ---------------------------------------------------------------------------

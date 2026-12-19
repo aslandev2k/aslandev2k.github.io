@@ -198,12 +198,12 @@ export function startDotEngine(
       const visible = reducedMotion
         ? 1
         : clamp((seconds - switchedAt - LABEL_DELAY_SECONDS) / LABEL_FADE_SECONDS, 0, 1)
-      context.fillStyle = labelColor
       context.font = labelFont
-      context.textAlign = 'center'
       context.textBaseline = 'middle'
       for (const label of formation.labels) {
         const labelX = label.xAt?.(time) ?? label.x
+        context.fillStyle = label.tone === undefined ? labelColor : palette[label.tone]
+        context.textAlign = label.align ?? 'center'
         context.globalAlpha = visible * (label.alphaAt?.(time) ?? 1)
         context.fillText(label.text, centerX + labelX * radius, centerY + label.y * radius)
       }

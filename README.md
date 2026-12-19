@@ -36,6 +36,7 @@ turns into a roadmap, a koi, a row of medals.
 | `src/data/content.ts`      | Every word and number on the page                   |
 | `src/figure/formations.ts` | Where each dot sits in each figure, as plain math   |
 | `src/figure/board.ts`      | The Product Go figure: a story map into a roadmap   |
+| `src/figure/hub.ts`        | The account platform: two products talk to one core |
 | `src/figure/run.ts`        | The Speedrun English figure: one run of the game    |
 | `src/figure/wireframe.ts`  | The Mocky figure: a flow, then one of its screens   |
 | `src/figure/medals.ts`     | The awards as gold, silver and pink medals          |

@@ -18,6 +18,9 @@ export type Label = {
   x: number
   y: number
   text: string
+  // Which end of the text sits at `x`. Centered if not given.
+  align?: 'left' | 'right'
+  tone?: Tone
   // For a label that moves, or that is not on stage all the time.
   xAt?: (time: number) => number
   alphaAt?: (time: number) => number
