@@ -28,7 +28,7 @@
   --mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", monospace;
   --gutter: clamp(20px, 4vw, 56px);
   --rail: 720px;
-  /* Side padding of the header and of every full-width block, on both pages.
+  /* Side padding of the header and of every full-width block, on every page.
      Past two rails wide, the content stays centered. */
   --page-inset: calc(max(0px, 50% - var(--rail)) + var(--gutter));
   --top-height: 64px;
@@ -137,7 +137,7 @@ a {
   }
 }
 
-/* Going between the two pages fades the content while the header stays put. */
+/* Going from one page to another fades the content while the header stays put. */
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
@@ -504,7 +504,7 @@ a {
   color: var(--blue);
 }
 
-/* ---------- Links to the demos page ---------- */
+/* ---------- Links to the demos ---------- */
 
 .teasers {
   display: flex;

@@ -1,7 +1,7 @@
 // Where each block sits on the persona page. Blocks are dropped in order into
 // the shortest column, so any order gives a tidy page with no overlaps.
 // Sizes are in page units: one column is 20 units wide on every screen.
-import type { BlockId } from '../../data/demos.ts'
+import type { BlockId } from '../../data/personas.ts'
 
 export const COLUMN_UNITS = 20
 

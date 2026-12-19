@@ -89,7 +89,7 @@ export const homeLinks: NavLink[] = [
   { href: '#contact', label: 'Contact' },
 ]
 
-// A picture on the demos page that shows one idea from a project.
+// A picture on the demo page of a project that shows one idea from it.
 export type ProjectDemo = { id: DemoId; title: string; text: string }
 
 export type Project = {

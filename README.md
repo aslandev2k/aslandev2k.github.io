@@ -2,9 +2,15 @@
 
 Portfolio of Nguyen Tien Dat, live at <https://aslandev2k.github.io>.
 
-Built with React, TypeScript and Vite. Both pages, the portfolio at `/` and the live demos at
-`/demos/`, are prerendered to static HTML at build time, so they stay readable without JavaScript
-and link previews see the full content.
+Built with React, TypeScript and Vite. Every page is prerendered to static HTML at build time, so it
+stays readable without JavaScript and link previews see the full content.
+
+| Page                       | What it shows                                     |
+| -------------------------- | ------------------------------------------------- |
+| `/`                        | The portfolio                                     |
+| `/demos/`                  | The projects that have demos, with a link to each |
+| `/demos/product-go/`       | The demos of Product Go                           |
+| `/demos/speedrun-english/` | The demos of Speedrun English                     |
 
 ## Commands
 
@@ -41,17 +47,28 @@ turns into a roadmap, a koi, a row of medals.
 ### The demos
 
 Ideas from Product Go and Speedrun English, drawn as moving pictures. The shop, its customers and the
-learner are made up. To add an app or a demo, add it to `demoApps` in `src/data/demos.ts` and give its
-picture to `src/demos/DemosPage.tsx`.
+learner are made up.
 
-| Path                   | What lives there                                                          |
-| ---------------------- | ------------------------------------------------------------------------- |
-| `src/data/demos.ts`    | The apps, their demos, the themes and the personas                        |
-| `src/demos/board/`     | 1,000 card frames in perspective on one canvas, filled only in the light  |
-| `src/demos/persona/`   | The drag-and-drop poster, the stories it produces and the app they change |
-| `src/data/speedrun.ts` | The word cards of the three Speedrun English demos                        |
-| `src/demos/speedrun/`  | The typing drill, Hold the Line on one canvas, and Letter Rise            |
-| `public/demos-art/`    | The art of Hold the Line and Letter Rise, from Speedrun English itself    |
+Each project has a page of its own, with its own script and stylesheet, so a visitor never loads the
+demos of a project they did not open. The pages link to each other, and an old link such as
+`/demos/#board` is sent on to the new page.
+
+To add a demo, add it to its app in `src/data/demos.ts` and give its picture to the page of the
+project. To add a project, also add its page in `src/demos/`, an `entry-*.tsx`, an HTML file under
+`demos/`, and a line in `vite.config.ts` and `src/entry-server.tsx`.
+
+| Path                        | What lives there                                                          |
+| --------------------------- | ------------------------------------------------------------------------- |
+| `src/data/demos.ts`         | The apps and the words of their demos                                     |
+| `src/data/personas.ts`      | The blocks, the themes and the personas                                   |
+| `src/data/speedrun.ts`      | The word cards of the three Speedrun English demos                        |
+| `src/demos/DemosPage.tsx`   | The list of projects, which runs no demo itself                           |
+| `src/demos/ProjectPage.tsx` | The frame of every project page, with the links to the others             |
+| `src/demos/board/`          | 1,000 card frames in perspective on one canvas, filled only in the light  |
+| `src/demos/persona/`        | The drag-and-drop poster, the stories it produces and the app they change |
+| `src/demos/speedrun/`       | The typing drill, Hold the Line on one canvas, and Letter Rise            |
+| `src/styles/`               | `demos.css` for every demo page, and one file for each project            |
+| `public/demos-art/`         | The art of Hold the Line and Letter Rise, from Speedrun English itself    |
 
 Each demo plays by itself until the visitor touches it. With reduced motion turned on, nothing
 plays and the finished picture is shown instead.

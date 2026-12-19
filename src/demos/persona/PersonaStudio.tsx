@@ -15,7 +15,7 @@ import {
   personas,
   type Theme,
   themes,
-} from '../../data/demos.ts'
+} from '../../data/personas.ts'
 import { useOnScreen } from '../../hooks/useOnScreen.ts'
 import { prefersReducedMotion } from '../motion.ts'
 import { BlockContent } from './BlockContent.tsx'

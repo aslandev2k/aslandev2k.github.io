@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type BlockId, blockIds } from '../../data/demos.ts'
+import { type BlockId, blockIds } from '../../data/personas.ts'
 import { COLUMN_UNITS, type ColumnCount, closestIndex, insertAt, pack } from './pack.ts'
 
 const columnCounts: ColumnCount[] = [2, 3]

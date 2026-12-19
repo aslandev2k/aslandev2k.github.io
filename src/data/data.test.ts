@@ -1,21 +1,22 @@
 import { describe, expect, it } from 'vitest'
 import * as content from './content.ts'
 import * as demos from './demos.ts'
+import * as personas from './personas.ts'
 import * as speedrun from './speedrun.ts'
 
 describe('the words on the site', () => {
   it('never uses a long dash', () => {
-    expect(JSON.stringify([content, demos, speedrun])).not.toMatch(/[\u2013\u2014]/)
+    expect(JSON.stringify([content, demos, personas, speedrun])).not.toMatch(/[\u2013\u2014]/)
   })
 
   it('gives every persona four stories, each from a different piece', () => {
-    for (const persona of demos.personas) {
+    for (const persona of personas.personas) {
       const sources = persona.stories.map((story) => story.from)
       expect(new Set(sources).size).toBe(4)
       for (const story of persona.stories) {
         expect(Boolean(story.piece) !== Boolean(story.effect)).toBe(true)
       }
-      expect(demos.themes.map((theme) => theme.name)).toContain(persona.theme)
+      expect(personas.themes.map((theme) => theme.name)).toContain(persona.theme)
     }
   })
 

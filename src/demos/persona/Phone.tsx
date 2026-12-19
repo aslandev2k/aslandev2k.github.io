@@ -1,4 +1,4 @@
-import type { AppPiece, Persona, PersonaStory } from '../../data/demos.ts'
+import type { AppPiece, Persona, PersonaStory } from '../../data/personas.ts'
 
 const products: [string, string][] = [
   ['Rice', '$4.20'],

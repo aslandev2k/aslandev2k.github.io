@@ -105,15 +105,17 @@ const drawings: Record<ProjectDemo['id'], () => React.JSX.Element> = {
   letters: LettersTeaser,
 }
 
-// Small moving pictures that lead to the demos page.
-export function DemoTeasers({ demos }: { demos: ProjectDemo[] }) {
+type DemoTeasersProps = { slug: string; name: string; demos: ProjectDemo[] }
+
+// Small moving pictures that lead to the demos of one project.
+export function DemoTeasers({ slug, name, demos }: DemoTeasersProps) {
   return (
-    <ul className="teasers" aria-label="Live demos">
+    <ul className="teasers" aria-label={`Live demos of ${name}`}>
       {demos.map((demo) => {
         const Drawing = drawings[demo.id]
         return (
           <li key={demo.id}>
-            <a href={`/demos/#${demo.id}`}>
+            <a href={`/demos/${slug}/#${demo.id}`}>
               <div className="teaser-picture" aria-hidden="true">
                 <Drawing />
               </div>

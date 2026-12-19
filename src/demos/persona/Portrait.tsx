@@ -1,4 +1,4 @@
-import type { Persona } from '../../data/demos.ts'
+import type { Persona } from '../../data/personas.ts'
 
 // Flat portraits that take their colors from the theme around them.
 const hair: Record<Persona['id'], React.JSX.Element> = {

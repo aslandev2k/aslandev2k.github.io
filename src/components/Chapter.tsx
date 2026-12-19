@@ -21,7 +21,9 @@ export function Chapter({ project, index }: ChapterProps) {
             <li key={line}>{line}</li>
           ))}
         </ul>
-        {project.demos ? <DemoTeasers demos={project.demos} /> : null}
+        {project.demos ? (
+          <DemoTeasers slug={project.slug} name={project.name} demos={project.demos} />
+        ) : null}
         <ul className="tags" aria-label="Technologies">
           {project.stack.map((tech) => (
             <li key={tech}>{tech}</li>

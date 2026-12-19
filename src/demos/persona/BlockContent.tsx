@@ -1,4 +1,4 @@
-import { type BlockId, blockNames, type Persona } from '../../data/demos.ts'
+import { type BlockId, blockNames, type Persona } from '../../data/personas.ts'
 import { Portrait } from './Portrait.tsx'
 
 const percent = (level: number) => `${level * 10}%`
