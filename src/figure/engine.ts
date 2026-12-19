@@ -122,7 +122,9 @@ export function startDotEngine(
     // Normalize easing to 60 frames a second, so fast displays do not rush.
     const frames = clamp((seconds - previousSeconds) * 60, 0.25, 3)
     previousSeconds = seconds
-    const time = reducedMotion ? 0 : seconds - (formation.startsOver ? switchedAt : startedAt)
+    const time = reducedMotion
+      ? (formation.stillAt ?? 0)
+      : seconds - (formation.startsOver ? switchedAt : startedAt)
 
     const centerX = width / 2
     const centerY = height / 2

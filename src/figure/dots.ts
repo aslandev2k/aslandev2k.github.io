@@ -18,6 +18,8 @@ export type Formation = {
   labels: Label[]
   // Tells a story in order, so its time counts from when it takes the stage.
   startsOver?: boolean
+  // The moment shown to a visitor who prefers reduced motion. 0 if not given.
+  stillAt?: number
 }
 
 export const TAU = Math.PI * 2

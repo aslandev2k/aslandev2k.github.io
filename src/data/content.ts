@@ -98,7 +98,8 @@ export const figureCaptions: Record<FigureKey, string> = {
   tiers: 'One application, climbing from a local unit to the provincial council.',
   run: 'One run. Every word typed adds to the combo, and the wind picks up. Gold is a new personal best.',
   koi: 'The same dots, swimming.',
-  wireframe: 'A wireframe and a flowchart, the two things Mocky draws.',
+  wireframe:
+    'First the flow, one step at a time. Then one of its steps becomes a screen, put together from ready-made parts.',
   page: 'The same dots as a one-page resume.',
   spiral: 'Eight arms, one for each group of skills.',
   medals: 'Five results, from high school to ICPC.',

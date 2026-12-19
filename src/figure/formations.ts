@@ -14,6 +14,7 @@ import {
   type Tone,
 } from './dots.ts'
 import { createRun } from './run.ts'
+import { createWireframe } from './wireframe.ts'
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))
 // Constants of the R2 low-discrepancy sequence: an even, grid-free fill.
@@ -564,80 +565,6 @@ function createTiers(count: number): Formation {
     },
     labels,
   )
-}
-
-// ---------------------------------------------------------------------------
-// 07 Wireframe: a screen and a flowchart, drawn stroke by stroke.
-// ---------------------------------------------------------------------------
-
-function createWireframe(count: number): Formation {
-  type Stroke = [x1: number, y1: number, x2: number, y2: number]
-  const strokes: Stroke[] = []
-  const stroke = (x1: number, y1: number, x2: number, y2: number) => {
-    strokes.push([x1, y1, x2, y2])
-  }
-  const frame = (x: number, y: number, width: number, height: number) => {
-    stroke(x, y, x + width, y)
-    stroke(x + width, y, x + width, y + height)
-    stroke(x + width, y + height, x, y + height)
-    stroke(x, y + height, x, y)
-  }
-
-  // The screen: window, title bar, sidebar, image placeholder, text, button.
-  frame(-0.92, -0.62, 1.22, 1.24)
-  stroke(-0.92, -0.48, 0.3, -0.48)
-  stroke(-0.6, -0.48, -0.6, 0.62)
-  stroke(-0.86, -0.36, -0.66, -0.36)
-  stroke(-0.86, -0.26, -0.66, -0.26)
-  stroke(-0.86, -0.16, -0.7, -0.16)
-  frame(-0.5, -0.38, 0.7, 0.43)
-  stroke(-0.5, -0.38, 0.2, 0.05)
-  stroke(-0.5, 0.05, 0.2, -0.38)
-  stroke(-0.5, 0.17, 0.2, 0.17)
-  stroke(-0.5, 0.27, 0.05, 0.27)
-  stroke(-0.5, 0.37, 0.12, 0.37)
-  frame(-0.5, 0.46, 0.28, 0.09)
-  // The flowchart: step, decision, step, step.
-  frame(0.46, -0.86, 0.44, 0.18)
-  stroke(0.68, -0.68, 0.68, -0.5)
-  stroke(0.68, -0.5, 0.92, -0.26)
-  stroke(0.92, -0.26, 0.68, -0.02)
-  stroke(0.68, -0.02, 0.44, -0.26)
-  stroke(0.44, -0.26, 0.68, -0.5)
-  stroke(0.68, -0.02, 0.68, 0.2)
-  frame(0.46, 0.2, 0.44, 0.2)
-  stroke(0.68, 0.4, 0.68, 0.6)
-  frame(0.46, 0.6, 0.44, 0.2)
-
-  const plot = createPlot()
-  const strokeStart: number[] = []
-  const strokeLength: number[] = []
-  let drawn = 0
-  for (const [x1, y1, x2, y2] of strokes) {
-    plot.line(x1, y1, x2, y2)
-    const length = Math.hypot(x2 - x1, y2 - y1)
-    strokeStart.push(drawn)
-    strokeLength.push(length)
-    drawn += length
-  }
-  const points = plot.build(count)
-
-  return fromPoints(points, (index, time, out) => {
-    const shape = points.shape[index]
-    const order = (strokeStart[shape] + points.q[index] * strokeLength[shape]) / drawn
-    // The pen runs past the end, so the finished drawing holds for a moment.
-    const pen = (time * 0.16) % 1.4
-    if (order > pen) {
-      out.alpha = 0.13
-      out.size = 0.95
-      return
-    }
-    out.alpha = 0.92
-    if (pen - order < 0.012) {
-      out.tone = TONE.red
-      out.size = 1.9
-    }
-  })
 }
 
 // ---------------------------------------------------------------------------

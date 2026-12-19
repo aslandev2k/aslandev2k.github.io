@@ -111,3 +111,67 @@ describe('the run of Speedrun English', () => {
     for (const count of [0, 1, 40, 187]) expect(fillGlyph('B', count)).toHaveLength(count)
   })
 })
+
+describe('the wireframe of Mocky', () => {
+  const wireframe = createFormation('wireframe', dotCount)
+  const labelsAt = (time: number) =>
+    wireframe.labels.filter((label) => (label.alphaAt?.(time) ?? 1) > 0.5).map(({ text }) => text)
+  // The empty canvas is the only thing drawn this faintly and this small.
+  const onCanvas = (time: number) =>
+    snapshot(wireframe, time).filter((dot) => dot.alpha < 0.25 && dot.size < 0.81).length
+  const onPhone = (time: number) =>
+    snapshot(wireframe, time).filter(
+      (dot) => dot.alpha > 0.5 && dot.x > 0.08 && dot.x < 0.88 && Math.abs(dot.y) < 0.8,
+    ).length
+
+  it('starts on an empty canvas when it takes the stage', () => {
+    expect(wireframe.startsOver).toBe(true)
+    expect(labelsAt(0)).toEqual([])
+    expect(onCanvas(0)).toBe(dotCount)
+  })
+
+  it('draws the flow one step at a time, until the canvas is used up', () => {
+    const counts = Array.from({ length: 17 }, (_, step) => labelsAt(step * 0.4).length)
+    counts.slice(1).forEach((count, index) => {
+      expect(count - counts[index]).toBeGreaterThanOrEqual(0)
+      // A step brings its own name, and at a fork also its yes or no.
+      expect(count - counts[index]).toBeLessThanOrEqual(2)
+    })
+    expect(labelsAt(1.7)).toEqual(['visitor'])
+    expect(labelsAt(6.7)).toHaveLength(10)
+    expect(onCanvas(6.7)).toBe(0)
+  })
+
+  it('then fills the phone with one part after another', () => {
+    const filled = [8.3, 9.7, 10.5, 11.4, 12.1, 12.8, 13.6].map(onPhone)
+    expect(filled[0]).toBe(0)
+    filled.slice(1).forEach((dots, index) => {
+      expect(dots).toBeGreaterThan(filled[index])
+    })
+    expect(labelsAt(13.4)).toEqual(['log in'])
+  })
+
+  it('shows the flow and the finished screen together when motion is reduced', () => {
+    const still = wireframe.stillAt ?? 0
+    expect(onPhone(still)).toBeGreaterThan(dotCount * 0.5)
+    const left = snapshot(wireframe, still).filter((dot) => dot.x < 0)
+    expect(left.length).toBeGreaterThan(dotCount * 0.25)
+    expect(left.every((dot) => dot.alpha > 0.5)).toBe(true)
+  })
+
+  it('never makes a visible dot jump, not even where the loop starts over', () => {
+    let before = snapshot(wireframe, 0)
+    let longest = 0
+    for (let frame = 1; frame < 48 * 60; frame++) {
+      const after = snapshot(wireframe, frame / 60)
+      after.forEach((dot, index) => {
+        const from = before[index]
+        if (Math.min(dot.alpha, from.alpha) < 0.05) return
+        longest = Math.max(longest, Math.hypot(dot.x - from.x, dot.y - from.y))
+      })
+      before = after
+    }
+    // The pointer on its way back to the shelf is the fastest thing on stage.
+    expect(longest).toBeLessThan(0.13)
+  })
+})
