@@ -32,6 +32,8 @@ turns into a roadmap, a koi, a row of medals.
 | `src/figure/board.ts`      | The Product Go figure: a story map into a roadmap   |
 | `src/figure/run.ts`        | The Speedrun English figure: one run of the game    |
 | `src/figure/wireframe.ts`  | The Mocky figure: a flow, then one of its screens   |
+| `src/figure/medals.ts`     | The awards as gold, silver and pink medals          |
+| `src/figure/relief.ts`     | Raised lettering on the medals, lit pixel by pixel  |
 | `src/figure/glyphs.ts`     | The game's own letters, filled with dots            |
 | `src/figure/engine.ts`     | The canvas loop that moves the dots between figures |
 | `src/components/`          | The text rail: hero, chapters, experience, skills   |

@@ -22,6 +22,7 @@ const SETTLE_SECONDS = 1.4
 const LOCKED_FOLLOW = 0.38
 const LABEL_DELAY_SECONDS = 0.5
 const LABEL_FADE_SECONDS = 0.6
+const LEAVE_SECONDS = 0.35
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
@@ -45,6 +46,9 @@ export function startDotEngine(
   palette[TONE.blue] = readColor('--dot-blue', '#2337ff')
   palette[TONE.red] = readColor('--dot-red', '#e03a1e')
   palette[TONE.gold] = readColor('--dot-gold', '#a8780a')
+  palette[TONE.medalGold] = readColor('--dot-medal-gold', '#ffd34d')
+  palette[TONE.medalSilver] = readColor('--dot-medal-silver', '#c9ced5')
+  palette[TONE.medalPink] = readColor('--dot-medal-pink', '#ffacc8')
   const labelColor = readColor('--dot-label', '#5f5a50')
   const labelFont = `500 11px ${readColor('--mono', 'monospace')}`
 
@@ -82,6 +86,8 @@ export function startDotEngine(
   let startedAt = -1
   let previousSeconds = 0
   let switchedAt = 0
+  // The figure that just left, while what it painted fades away.
+  let leaving: { formation: Formation; since: number } | undefined
   let pointerActive = false
   let pointerX = 0
   let pointerY = 0
@@ -137,6 +143,18 @@ export function startDotEngine(
 
     context.setTransform(ratio, 0, 0, ratio, 0, 0)
     context.clearRect(0, 0, width, height)
+
+    const paint = (painted: Formation, since: number, visible: number) => {
+      if (!painted.paint || visible <= 0) return
+      context.save()
+      context.translate(centerX, centerY)
+      const paintedTime = painted === formation ? time : seconds - startedAt
+      painted.paint({ context, unit: radius, ratio, time: paintedTime, since, visible })
+      context.restore()
+    }
+    const away = seconds - switchedAt
+    if (leaving && !reducedMotion) paint(leaving.formation, leaving.since, 1 - away / LEAVE_SECONDS)
+    paint(formation, reducedMotion ? Number.POSITIVE_INFINITY : away, 1)
 
     for (let index = 0; index < count; index++) {
       formation.place(index, time, out)
@@ -209,18 +227,24 @@ export function startDotEngine(
     dirty = true
   }
 
+  function handleFonts() {
+    dirty = true
+  }
+
   const observer = new ResizeObserver(resize)
   observer.observe(canvas)
   resize()
   window.addEventListener('pointermove', handlePointerMove, { passive: true })
   document.documentElement.addEventListener('pointerleave', handlePointerLeave)
   motionQuery.addEventListener('change', handleMotionChange)
+  document.fonts?.addEventListener('loadingdone', handleFonts)
   frameHandle = requestAnimationFrame(draw)
 
   return {
     setFigure(key) {
       const next = formationFor(key)
       if (next === formation) return
+      leaving = { formation, since: previousSeconds - switchedAt }
       formation = next
       switchedAt = previousSeconds
       dirty = true
@@ -231,6 +255,7 @@ export function startDotEngine(
       window.removeEventListener('pointermove', handlePointerMove)
       document.documentElement.removeEventListener('pointerleave', handlePointerLeave)
       motionQuery.removeEventListener('change', handleMotionChange)
+      document.fonts?.removeEventListener('loadingdone', handleFonts)
     },
   }
 }

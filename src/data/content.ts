@@ -398,6 +398,8 @@ export type Award = {
   title: string
   rank: AwardRank
   contest: string
+  // Cut into the medal in the figure, one entry per line.
+  shortName: readonly string[]
   proof?: ExternalLink
 }
 
@@ -408,6 +410,7 @@ export const awards: Award[] = [
     title: 'Second Prize',
     rank: 'second',
     contest: 'ICPC Asia Can Tho Regional Contest',
+    shortName: ['ICPC', 'Asia'],
     proof: {
       label: 'Certificate',
       href: 'https://drive.google.com/file/d/1evg8kAN9on034jh1kaF7-xAPuMEI1evb/view?usp=drive_link',
@@ -418,6 +421,7 @@ export const awards: Award[] = [
     title: 'Second Prize',
     rank: 'second',
     contest: 'Vietnam National Olympiad of Informatics',
+    shortName: ['VNOI'],
     proof: {
       label: 'Official list',
       href: 'https://thptquocgia.org/wp-content/uploads/danh-sach-hsg-quoc-gia-thpt-2018.pdf#page=29',
@@ -428,12 +432,14 @@ export const awards: Award[] = [
     title: 'Consolation Prize',
     rank: 'consolation',
     contest: 'Vietnam National Olympiad of Informatics',
+    shortName: ['VNOI'],
   },
   {
     year: '2017',
     title: 'Gold Medal',
     rank: 'gold',
     contest: 'Olympic 30/4 in Informatics',
+    shortName: ['Olympic', '30/4'],
     proof: {
       label: 'Contest page',
       href: 'https://www.thpt-lehongphong-tphcm.edu.vn/vi/content/ket-qua-ky-thi-truyen-thong-olympic-304-lan-thu-23',
@@ -444,6 +450,7 @@ export const awards: Award[] = [
     title: 'Gold Medal',
     rank: 'gold',
     contest: 'Olympic 30/4 in Informatics',
+    shortName: ['Olympic', '30/4'],
     proof: {
       label: 'Results',
       href: 'https://www.thpt-lehongphong-tphcm.edu.vn/sites/default/files/201604032/tin10.pdf',

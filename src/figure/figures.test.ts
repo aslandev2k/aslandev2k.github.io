@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { dotCount, figureKeys } from '../data/content.ts'
+import { awards, dotCount, figureKeys } from '../data/content.ts'
 import { type DotOut, type Formation, TONE } from './dots.ts'
 import { createFormation } from './formations.ts'
 import { fillGlyph } from './glyphs.ts'
+import { linesOf } from './medals.ts'
+import { lightRelief } from './relief.ts'
 
 function snapshot(formation: Formation, time: number, count = dotCount): DotOut[] {
   return Array.from({ length: count }, (_, index) => {
@@ -176,5 +178,68 @@ describe('the wireframe of Mocky', () => {
     }
     // The pointer on its way back to the shelf is the fastest thing on stage.
     expect(longest).toBeLessThan(0.13)
+  })
+})
+
+describe('the medals', () => {
+  const medals = createFormation('medals', dotCount)
+  const metal = { shade: '#000000', base: '#808080', shine: '#c0c0c0', glare: '#ffffff' }
+
+  it('names the contest of every award, and dates each medal', () => {
+    expect(new Set(awards.map(({ shortName }) => shortName.join(' ')))).toEqual(
+      new Set(['ICPC Asia', 'VNOI', 'Olympic 30/4']),
+    )
+    expect(medals.labels.map(({ text }) => text)).toEqual(awards.map(({ year }) => year))
+  })
+
+  it('gives each medal the color of its own metal, and no other', () => {
+    const tones = { gold: TONE.medalGold, second: TONE.medalSilver, consolation: TONE.medalPink }
+    const dots = snapshot(medals, 0).filter((dot) => dot.tone !== TONE.blue)
+    awards.forEach(({ rank }, index) => {
+      const { x, y } = medals.labels[index]
+      const coin = dots.filter((dot) => dot.y < y && dot.y > y - 0.7 && Math.abs(dot.x - x) < 0.2)
+      expect(new Set(coin.map((dot) => dot.tone))).toEqual(new Set([tones[rank]]))
+    })
+  })
+
+  it('stacks the lines of a name inside the coin without letting them touch', () => {
+    // Average letter width in Fraunces 600, measured with measureText in Chromium.
+    const letter: Record<string, number> = {
+      ICPC: 0.628,
+      Asia: 0.524,
+      VNOI: 0.674,
+      Olympic: 0.587,
+      '30/4': 0.591,
+    }
+    for (const { shortName } of awards) {
+      const lines = linesOf(shortName)
+      expect(lines.map(({ text }) => text)).toEqual(shortName)
+      lines.forEach(({ text, y, size }, index) => {
+        const corner = Math.hypot(
+          (text.length * letter[text] * size) / 2,
+          Math.abs(y) + size * 0.35,
+        )
+        expect(corner).toBeLessThan(0.95)
+        if (index === 0) return
+        const above = lines[index - 1]
+        expect(y - size * 0.35 - (above.y + above.size * 0.35)).toBeGreaterThan(0.15)
+      })
+    }
+  })
+
+  it('raises the metal: lit toward the upper left, with a shadow to the lower right', () => {
+    const side = 60
+    const raised = new Float32Array(side * side)
+    for (let y = 20; y < 40; y++) raised.fill(1, y * side + 20, y * side + 40)
+    const pixels = lightRelief(raised, side, 2, metal)
+    const at = (x: number, y: number) => [
+      ...pixels.slice((y * side + x) * 4, (y * side + x) * 4 + 4),
+    ]
+    expect(at(21, 30)[0]).toBeGreaterThan(at(38, 30)[0])
+    expect(at(30, 21)[0]).toBeGreaterThan(at(30, 38)[0])
+    expect(at(42, 42)[0]).toBe(0)
+    expect(at(42, 42)[3]).toBeGreaterThan(60)
+    expect(at(17, 17)[3]).toBeLessThan(5)
+    expect(at(5, 5)[3]).toBe(0)
   })
 })

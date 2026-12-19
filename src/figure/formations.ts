@@ -1,7 +1,7 @@
 // Every figure on the page is the same set of dots in a different arrangement.
 // A formation answers one question: where is dot `index` at `time`?
 // Coordinates are stage units: x and y run from -1 to 1, y grows downward.
-import { type AwardRank, awards, type FigureKey, skillGroups } from '../data/content.ts'
+import { type FigureKey, skillGroups } from '../data/content.ts'
 import { createBoard } from './board.ts'
 import {
   createRandom,
@@ -13,6 +13,7 @@ import {
   TONE,
   type Tone,
 } from './dots.ts'
+import { createMedals } from './medals.ts'
 import { createRun } from './run.ts'
 import { createWireframe } from './wireframe.ts'
 
@@ -622,61 +623,6 @@ function createSpiral(count: number): Formation {
       out.size = (lit ? 1.15 : 0.85) + 0.5 * reach
     },
   }
-}
-
-// ---------------------------------------------------------------------------
-// 10 Medals: one per award, the two headline results drawn large.
-// ---------------------------------------------------------------------------
-
-function createMedals(count: number): Formation {
-  const slots = [
-    { x: -0.44, y: -0.22, radius: 0.26 },
-    { x: 0.44, y: -0.22, radius: 0.26 },
-    { x: -0.62, y: 0.6, radius: 0.16 },
-    { x: 0, y: 0.6, radius: 0.16 },
-    { x: 0.62, y: 0.6, radius: 0.16 },
-  ]
-  const rankStyle: Record<AwardRank, Style> = {
-    gold: { tone: TONE.gold, alpha: 0.95, size: 1.25 },
-    second: { tone: TONE.ink, alpha: 0.85, size: 1.2 },
-    consolation: { tone: TONE.ink, alpha: 0.4, size: 1.05 },
-  }
-
-  const plot = createPlot()
-  const labels: Label[] = []
-  const medals = awards.slice(0, slots.length).map((award, index) => ({ award, ...slots[index] }))
-  medals.forEach(({ award, x, y, radius }, index) => {
-    const style: Style = { ...rankStyle[award.rank], group: index }
-    const hangY = y - radius * 2.1
-    plot.disc(x, y, radius, style)
-    plot.ring(x, y, radius * 1.13, { ...style, alpha: 1 }, 1.4)
-    plot.line(x - radius * 0.55, hangY, x - radius * 0.12, y - radius * 1.13, {
-      tone: TONE.blue,
-      group: index,
-    })
-    plot.line(x + radius * 0.55, hangY, x + radius * 0.12, y - radius * 1.13, {
-      tone: TONE.blue,
-      group: index,
-    })
-    labels.push({ x, y: y + radius * 1.13 + 0.11, text: award.year })
-  })
-  const points = plot.build(count)
-
-  return fromPoints(
-    points,
-    (index, time, out) => {
-      const medal = medals[points.group[index]]
-      if (!medal) return
-      // Each medal swings a little from the top of its ribbon.
-      const pivotY = medal.y - medal.radius * 2.1
-      const swing = 0.06 * Math.sin(time * 1.2 + points.group[index] * 1.3)
-      const armX = out.x - medal.x
-      const armY = out.y - pivotY
-      out.x = medal.x + armX * Math.cos(swing) - armY * Math.sin(swing)
-      out.y = pivotY + armX * Math.sin(swing) + armY * Math.cos(swing)
-    },
-    labels,
-  )
 }
 
 // ---------------------------------------------------------------------------

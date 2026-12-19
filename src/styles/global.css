@@ -19,6 +19,9 @@
   --dot-blue: var(--blue);
   --dot-red: var(--red);
   --dot-gold: var(--gold);
+  --dot-medal-gold: #ffd34d;
+  --dot-medal-silver: #c9ced5;
+  --dot-medal-pink: #ffacc8;
   --dot-label: var(--ink-faint);
   --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
