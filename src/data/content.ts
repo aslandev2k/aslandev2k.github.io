@@ -78,6 +78,9 @@ export const profile = {
   repository: 'https://github.com/aslandev2k/aslandev2k.github.io',
 } as const
 
+// Speedrun English shows itself on a website of its own, so it has no demos here.
+export const speedrunSite = 'https://aslandev2k.github.io/speedrun-english-home/'
+
 export type NavLink = { href: string; label: string }
 
 export const homeLinks: NavLink[] = [
@@ -234,18 +237,14 @@ export const projects: Project[] = [
       'Kept the learning rules apart from the database, the sound and the screen: a rule that reaches for one does not compile.',
       'Covered the game with more than 3,000 automated tests.',
     ],
-    demos: [
-      { id: 'drill', title: 'Typing drill', text: 'Repeat a word until it stays.' },
-      { id: 'line', title: 'Hold the Line', text: 'Recall it before it lands.' },
-      { id: 'letters', title: 'Letter Rise', text: 'Spell it, with plenty of hints.' },
-    ],
     stack: ['Swift', 'SwiftUI', 'SpriteKit', 'SQLite', 'MCP', 'Sparkle', 'Swift Testing'],
     links: [
+      { label: 'See the game on its website', href: speedrunSite },
       {
         label: 'Download for macOS',
         href: 'https://github.com/aslandev2k/speedrun-english-home/releases/latest',
       },
-      { label: 'Project page', href: 'https://github.com/aslandev2k/speedrun-english-home' },
+      { label: 'GitHub', href: 'https://github.com/aslandev2k/speedrun-english-home' },
     ],
   },
   {

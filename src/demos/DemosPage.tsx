@@ -1,7 +1,7 @@
 import { TopBar } from '../components/TopBar.tsx'
 import type { NavLink } from '../data/content.ts'
-import { demoApps, demoPath, demosPage } from '../data/demos.ts'
-import { AppDoor } from './AppDoor.tsx'
+import { demoApps, demoPath, demosPage, siteApp } from '../data/demos.ts'
+import { AppDoor, SiteDoor } from './AppDoor.tsx'
 import { DemosFoot } from './DemosFoot.tsx'
 
 const links: NavLink[] = [
@@ -26,6 +26,7 @@ export function DemosPage() {
           {demoApps.map((app) => (
             <AppDoor key={app.slug} app={app} label={app.kind} />
           ))}
+          <SiteDoor label={siteApp.kind} />
         </div>
       </main>
       <DemosFoot note={demosPage.note} />

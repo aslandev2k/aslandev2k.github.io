@@ -2,11 +2,10 @@ import { describe, expect, it } from 'vitest'
 import * as content from './content.ts'
 import * as demos from './demos.ts'
 import * as personas from './personas.ts'
-import * as speedrun from './speedrun.ts'
 
 describe('the words on the site', () => {
   it('never uses a long dash', () => {
-    expect(JSON.stringify([content, demos, personas, speedrun])).not.toMatch(/[\u2013\u2014]/)
+    expect(JSON.stringify([content, demos, personas])).not.toMatch(/[\u2013\u2014]/)
   })
 
   it('gives every persona four stories, each from a different piece', () => {

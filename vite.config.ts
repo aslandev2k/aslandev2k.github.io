@@ -13,7 +13,6 @@ export default defineConfig(({ isSsrBuild }) => ({
             main: resolve(import.meta.dirname, 'index.html'),
             demos: resolve(import.meta.dirname, 'demos/index.html'),
             'product-go': resolve(import.meta.dirname, 'demos/product-go/index.html'),
-            'speedrun-english': resolve(import.meta.dirname, 'demos/speedrun-english/index.html'),
           },
         },
       },

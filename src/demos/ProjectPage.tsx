@@ -1,8 +1,15 @@
 import type { ComponentType } from 'react'
 import { TopBar } from '../components/TopBar.tsx'
 import type { NavLink } from '../data/content.ts'
-import { type DemoApp, type DemoCopy, type DemoId, demoApps, demoPath } from '../data/demos.ts'
-import { AppDoor } from './AppDoor.tsx'
+import {
+  type DemoApp,
+  type DemoCopy,
+  type DemoId,
+  demoApps,
+  demoPath,
+  siteApp,
+} from '../data/demos.ts'
+import { SiteDoor } from './AppDoor.tsx'
 import { DemosFoot } from './DemosFoot.tsx'
 
 function Demo({ copy, Picture }: { copy: DemoCopy; Picture: ComponentType }) {
@@ -32,9 +39,8 @@ type ProjectPageProps = {
 
 // The demos of one project, with the way to the other projects above and below them.
 export function ProjectPage({ slug, pictures }: ProjectPageProps) {
-  const at = demoApps.findIndex((app) => app.slug === slug)
-  const app = demoApps[at]
-  const next = demoApps[(at + 1) % demoApps.length]
+  const app = demoApps.find((other) => other.slug === slug)
+  if (!app) throw new Error(`No demos for ${slug}`)
   const links: NavLink[] = [
     { href: '/', label: 'Portfolio' },
     { href: '/demos/', label: 'All demos' },
@@ -59,6 +65,10 @@ export function ProjectPage({ slug, pictures }: ProjectPageProps) {
                 {other.name}
               </a>
             ))}
+            <a href={siteApp.href} target="_blank" rel="noreferrer">
+              {siteApp.name}
+              <span aria-hidden="true"> ↗</span>
+            </a>
           </nav>
           <div>
             <p className="chapter-meta">{app.kind}</p>
@@ -78,7 +88,7 @@ export function ProjectPage({ slug, pictures }: ProjectPageProps) {
           const Picture = pictures[copy.id]
           return Picture ? <Demo key={copy.id} copy={copy} Picture={Picture} /> : null
         })}
-        <AppDoor app={next} label="Next project" />
+        <SiteDoor label="Next project" />
       </main>
       <DemosFoot note={app.note} />
     </div>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { projects, speedrunSite } from '../data/content.ts'
 import { demoApps, demoPath, movedDemo } from '../data/demos.ts'
 import { renderPages } from '../entry-server.tsx'
 
@@ -7,6 +8,15 @@ const templates = import.meta.glob<string>(['/index.html', '/demos/**/index.html
   query: '?raw',
   import: 'default',
 })
+
+// The old address of the Speedrun English demos.
+const redirect = Object.values(
+  import.meta.glob<string>('/public/demos/speedrun-english/index.html', {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  }),
+)[0]
 
 const address = (file: string) => `/${file.replace('index.html', '')}`
 
@@ -59,6 +69,15 @@ describe('the demo pages', () => {
     }
   })
 
+  it('send visitors to the website of Speedrun English, and draw no demo of it', () => {
+    for (const path of pages.keys()) expect(linksOn(path), path).toContain(speedrunSite)
+    const chapter = projects.find((project) => project.slug === 'speedrun-english')
+    expect(chapter?.links[0].href).toBe(speedrunSite)
+    expect(chapter?.demos).toBeUndefined()
+    expect(redirect).toContain(`content="0; url=${speedrunSite}"`)
+    expect(redirect).toContain(`<a href="${speedrunSite}">`)
+  })
+
   it('mark the project a visitor is looking at', () => {
     for (const app of demoApps) {
       const current = page(demoPath(app.slug)).querySelectorAll('[aria-current="page"]')
@@ -81,7 +100,6 @@ it('has no link inside the site that leads nowhere', () => {
 it('sends the links of the old single page to the new ones', () => {
   expect(movedDemo('#product-go')).toBe('/demos/product-go/')
   expect(movedDemo('#persona')).toBe('/demos/product-go/#persona')
-  expect(movedDemo('#letters')).toBe('/demos/speedrun-english/#letters')
   expect(movedDemo('')).toBeUndefined()
   expect(movedDemo('#projects')).toBeUndefined()
 })
