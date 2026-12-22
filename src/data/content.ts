@@ -30,19 +30,19 @@ export type FigureKey = (typeof figureKeys)[number]
 // Read from the public Atlassian Marketplace listings. The counts move, so
 // re-read them before a release and update the date with them.
 export const marketplace = {
-  checkedOn: 'Dec 18, 2026',
+  checkedOn: 'Dec 22, 2026',
   productGo: {
-    installs: 1871,
+    installs: 1853,
     rating: '4.6',
     reviews: 144,
     href: 'https://marketplace.atlassian.com/apps/1222309',
   },
   mockyJira: {
-    installs: 368,
+    installs: 364,
     href: 'https://marketplace.atlassian.com/apps/1226280/draw-ui-wireframes-mockup-prototype-diagrams-for-jira',
   },
   mockyConfluence: {
-    installs: 1153,
+    installs: 1150,
     href: 'https://marketplace.atlassian.com/apps/1225654',
   },
 } as const
