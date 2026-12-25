@@ -74,3 +74,6 @@ plays and the finished picture is shown instead.
 ## Before a release
 
 The Marketplace counts in `content.ts` move. Re-read them before a release.
+
+`public/googlef64d5f8406d21d00.html` proves to Google Search Console who owns the site. Keep it as it
+is: without it, the verification is lost.
