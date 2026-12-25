@@ -75,5 +75,5 @@ plays and the finished picture is shown instead.
 
 The Marketplace counts in `content.ts` move. Re-read them before a release.
 
-`public/googlef64d5f8406d21d00.html` proves to Google Search Console who owns the site. Keep it as it
-is: without it, the verification is lost.
+`public/googlef64d5f8406d21d00.html` and the `google-site-verification` tag in `index.html` prove to
+Google Search Console who owns the site. Keep both: without them, the verification is lost.
