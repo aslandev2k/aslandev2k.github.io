@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { projects, speedrunSite } from '../data/content.ts'
+import { profile, projects, speedrunSite } from '../data/content.ts'
 import { demoApps, demoPath, movedDemo } from '../data/demos.ts'
 import { renderPages } from '../entry-server.tsx'
+
+const origin = 'https://aslandev2k.github.io'
 
 const templates = import.meta.glob<string>(['/index.html', '/demos/**/index.html'], {
   eager: true,
@@ -17,6 +19,12 @@ const redirect = Object.values(
     import: 'default',
   }),
 )[0]
+
+const crawlerFiles = import.meta.glob<string>(['/public/sitemap.xml', '/public/robots.txt'], {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+})
 
 const address = (file: string) => `/${file.replace('index.html', '')}`
 
@@ -43,7 +51,7 @@ describe('the demo pages', () => {
       [...pages.keys()].map((p) => `${p}index.html`).sort(),
     )
     for (const [file, html] of Object.entries(templates)) {
-      const url = `https://aslandev2k.github.io${file.replace('index.html', '')}`
+      const url = `${origin}${file.replace('index.html', '')}`
       expect(html).toContain(`<link rel="canonical" href="${url}" />`)
       expect(html).toContain(`<meta property="og:url" content="${url}" />`)
     }
@@ -102,4 +110,30 @@ it('sends the links of the old single page to the new ones', () => {
   expect(movedDemo('#persona')).toBe('/demos/product-go/#persona')
   expect(movedDemo('')).toBeUndefined()
   expect(movedDemo('#projects')).toBeUndefined()
+})
+
+describe('what a search engine reads', () => {
+  it('lists every page in the sitemap, and nothing else', () => {
+    const sitemap = crawlerFiles['/public/sitemap.xml']
+    const listed = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1])
+    expect(listed.sort()).toEqual([...pages.keys()].map((path) => `${origin}${path}`).sort())
+  })
+
+  it('finds the sitemaps of the portfolio and of Speedrun English', () => {
+    const robots = crawlerFiles['/public/robots.txt']
+    expect(robots).toContain(`Sitemap: ${origin}/sitemap.xml`)
+    expect(robots).toContain(`Sitemap: ${speedrunSite}sitemap.xml`)
+  })
+
+  it('ties the name to the handle, in the title, the data and the page', () => {
+    const home = new DOMParser().parseFromString(templates['/index.html'], 'text/html')
+    expect(home.title).toContain('Nguyen Tien Dat (aslandev2k)')
+    const data = JSON.parse(
+      home.querySelector('script[type="application/ld+json"]')?.textContent ?? '',
+    )
+    const person = data['@graph'][1].mainEntity
+    expect(person.alternateName).toBe('aslandev2k')
+    expect(person.sameAs).toContain(profile.github)
+    expect(page('/').querySelector('#contact')?.textContent).toContain('github.com/aslandev2k')
+  })
 })

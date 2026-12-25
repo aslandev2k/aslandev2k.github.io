@@ -20,7 +20,7 @@ export function Contact({ onCopyEmail }: ContactProps) {
             Copy email
           </button>
           <a className="button" href={profile.github} target="_blank" rel="noreferrer">
-            GitHub
+            {profile.github.replace('https://', '')}
           </a>
         </div>
         <footer className="colophon">

@@ -55,7 +55,8 @@ demos of a project they did not open. An old link such as `/demos/#board` is sen
 
 To add a demo, add it to its app in `src/data/demos.ts` and give its picture to the page of the
 project. To add a project, also add its page in `src/demos/`, an `entry-*.tsx`, an HTML file under
-`demos/`, and a line in `vite.config.ts` and `src/entry-server.tsx`.
+`demos/`, a line in `vite.config.ts` and `src/entry-server.tsx`, and its address in
+`public/sitemap.xml`.
 
 | Path                        | What lives there                                                          |
 | --------------------------- | ------------------------------------------------------------------------- |

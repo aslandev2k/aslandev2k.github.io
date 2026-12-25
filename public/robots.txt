@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://aslandev2k.github.io/sitemap.xml
+Sitemap: https://aslandev2k.github.io/speedrun-english-home/sitemap.xml
